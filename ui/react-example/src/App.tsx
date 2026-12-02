@@ -152,7 +152,8 @@ function App() {
         {type === "file-playground" && <PlayGroundFileDiff />}
         {type === "worker" && <WorkerExample />}
         {type === "multiselect" && <MultiSelectView />}
-        <DevTool />
+        {/* A debug affordance, not part of the product: keep it out of the landing page's first screen. */}
+        <DevTool defaultHidden={type === "main"} />
       </AppShell.Main>
     </AppShell>
   );

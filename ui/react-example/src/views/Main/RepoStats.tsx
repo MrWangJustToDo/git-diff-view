@@ -36,9 +36,11 @@ const useRepoStats = (): Stats => {
 export const StatBand = () => {
   const stats = useRepoStats();
 
+  // GitHub's unauthenticated API rate-limits hard, so a failed fetch must not turn into a "0 stars"
+  // claim. Fall back to the same em dash the loading state uses.
   const items = [
-    { label: "GitHub stars", value: stats.loading ? "—" : formatNumber(stats.stars) },
-    { label: "Downloads / month", value: stats.loading ? "—" : formatNumber(stats.downloads) },
+    { label: "GitHub stars", value: stats.loading || !stats.stars ? "—" : formatNumber(stats.stars) },
+    { label: "Downloads / month", value: stats.loading || !stats.downloads ? "—" : formatNumber(stats.downloads) },
     { label: "Frameworks", value: "6" },
     { label: "Diff modes", value: "2" },
     { label: "Core, gzip", value: "~14 kB" },
@@ -46,7 +48,7 @@ export const StatBand = () => {
 
   return (
     <div className="lp-page border-b border-solid border-[var(--line-soft)]">
-      <div className="mx-auto w-full max-w-[1120px] px-6 md:px-8">
+      <div className="mx-auto w-full max-w-[1440px] px-6 md:px-10">
         {/*
          * The hero already draws the hairline above this band, and the wrapper draws the one below,
          * so the grid itself must stay borderless — an inset `border-y` here doubled both rules.

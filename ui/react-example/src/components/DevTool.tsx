@@ -25,8 +25,8 @@ async function init() {
   }
 }
 
-export const DevTool = () => {
-  const [hide, setHide] = useState(false);
+export const DevTool = ({ defaultHidden = false }: { defaultHidden?: boolean }) => {
+  const [hide, setHide] = useState(defaultHidden);
 
   const [open, setOpen] = useState(false);
 
