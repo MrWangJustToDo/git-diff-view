@@ -1,4 +1,4 @@
-import { IconBraces, IconColumns, IconHighlight, IconTextWrap } from "@tabler/icons-react";
+import { IconBraces, IconColumns, IconTextWrap } from "@tabler/icons-react";
 
 export const installCmd = "npm install @git-diff-view/react";
 
@@ -16,37 +16,6 @@ export const formatNumber = (num: number): string => {
 };
 
 export const frameWorkNames = ["React", "Vue", "Solid", "Svelte", "Lynx", "Ink"];
-
-export const capabilities = [
-  {
-    id: "split-unified",
-    icon: IconColumns,
-    label: "Split & unified",
-    description: "Both diff modes with full feature parity — switch at runtime without re-parsing the file.",
-    api: "diffViewMode",
-  },
-  {
-    id: "syntax-highlight",
-    icon: IconHighlight,
-    label: "Syntax highlighting",
-    description: "Lowlight, Shiki or Lezer, theme aware and swappable per project.",
-    api: "diffViewHighlight",
-  },
-  {
-    id: "line-wrap",
-    icon: IconTextWrap,
-    label: "Line wrap",
-    description: "Long lines wrap with the gutter and indentation kept in alignment.",
-    api: "diffViewWrap",
-  },
-  {
-    id: "extensible-api",
-    icon: IconBraces,
-    label: "Extensible API",
-    description: "Widgets, extend lines and custom renderers — only the parts you need to override.",
-    api: "renderWidgetLine",
-  },
-];
 
 export const demoCards = [
   {

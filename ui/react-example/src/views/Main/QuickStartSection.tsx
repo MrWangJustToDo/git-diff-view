@@ -4,6 +4,8 @@ import { useState } from "react";
 
 import { CliPlayGround, ReactPlayGround, VuePlayGround } from "../../components/PlayGround";
 
+import { demoCards, goto } from "./mainContentData";
+
 const frameworks = [
   { key: "react", label: "React", command: "npm install @git-diff-view/react" },
   { key: "vue", label: "Vue", command: "npm install @git-diff-view/vue" },
@@ -22,9 +24,25 @@ export const QuickStartSection = () => {
 
   return (
     <section className="lp-band border-t border-solid border-[var(--line-soft)]">
-      <div className="mx-auto w-full max-w-[1120px] px-6 py-12 md:px-8 md:py-16">
+      <div className="mx-auto w-full max-w-[1440px] px-6 py-12 md:px-10 md:py-16">
         <p className="lp-eyebrow">Quick start</p>
         <h2 className="lp-title mt-2 text-[1.6rem]">Two lines and one file</h2>
+
+        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5">
+          <span className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[var(--ink-faint)]">
+            or open a playground
+          </span>
+          {demoCards.map((card) => (
+            <button
+              key={card.key}
+              type="button"
+              onClick={() => goto(card.key)}
+              className="text-[12.5px] text-[var(--ink-soft)] underline-offset-4 transition-colors hover:text-[var(--accent)] hover:underline"
+            >
+              {card.title}
+            </button>
+          ))}
+        </div>
 
         <div className="lp-card mt-8 overflow-hidden">
           <div className="flex flex-wrap items-center gap-1 border-b border-solid border-[var(--line-soft)] px-3 py-2">

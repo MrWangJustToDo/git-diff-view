@@ -297,6 +297,12 @@
   --accent: #2f7a5a;
   --on-accent: #ffffff;
   --accent-soft: rgba(47, 122, 90, 0.09);
+  /* Diff semantics. Kept translucent even in light mode so the frame reads as output, not as UI. */
+  --add-soft: rgba(46, 160, 67, 0.12);
+  --add-ink: #1a7f37;
+  --del-soft: rgba(248, 81, 73, 0.1);
+  --del-ink: #cf222e;
+  --note-bg: rgba(47, 122, 90, 0.07);
   --hero-glow: rgba(47, 122, 90, 0.1);
   --page-tint: rgba(47, 122, 90, 0.035);
   --shadow-card: 0 1px 2px rgba(24, 24, 27, 0.04), 0 8px 24px -12px rgba(24, 24, 27, 0.12);
@@ -314,6 +320,12 @@
   --accent: #6ee7b7;
   --on-accent: #06170f;
   --accent-soft: rgba(110, 231, 183, 0.12);
+  --add-soft: rgba(46, 160, 67, 0.15);
+  --add-ink: #3fb950;
+  --del-soft: rgba(248, 81, 73, 0.1);
+  --del-ink: #f85149;
+  /* Half of --accent-soft: on the dark panel a 12% mint wash outshines the added lines. */
+  --note-bg: rgba(110, 231, 183, 0.06);
   --hero-glow: rgba(90, 190, 155, 0.22);
   --page-tint: rgba(90, 190, 155, 0.07);
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
@@ -500,7 +512,193 @@
   color: #ffcb6b;
 }
 
-/* Stat band under the hero */
+/* ============================================================
+   Hero, option A: copy on the left, the real component on the
+   right. The frame is chrome; everything inside it is <DiffView>
+   output, so these rules never touch diff internals.
+   ============================================================ */
+
+.lp-hero-title {
+  font-size: clamp(2.5rem, 4.6vw, 4rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.lp-hero-panel {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+/* Inline pill in the file bar. A corner tag straddling the panel border used to sit here, but it
+   overlapped and covered the Split/Unified switch. */
+.lp-panel-tag {
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.lp-panel-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 35px;
+  padding: 0 0.65rem;
+  border-bottom: 1px solid var(--line-soft);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.lp-panel-path {
+  color: var(--ink-soft);
+}
+
+/* Additions and deletions joined into a single capsule, the way review tools show them. */
+.lp-panel-count {
+  display: inline-flex;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1;
+}
+
+.lp-panel-count-add {
+  padding: 0.2rem 0.4rem;
+  background: var(--add-soft);
+  color: var(--add-ink);
+}
+
+.lp-panel-count-del {
+  padding: 0.2rem 0.4rem;
+  border-left: 1px solid var(--line);
+  background: var(--del-soft);
+  color: var(--del-ink);
+}
+
+.lp-panel-toggle {
+  display: inline-flex;
+  gap: 0.15rem;
+  margin-left: auto;
+}
+
+.lp-panel-toggle button {
+  padding: 0.15rem 0.45rem;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.lp-toggle-on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.lp-toggle-off {
+  color: var(--ink-faint);
+}
+
+.lp-toggle-off:hover {
+  color: var(--ink);
+}
+
+.lp-panel-body {
+  max-height: 420px;
+  overflow: auto;
+}
+
+/* Caption under the panel. It used to carry a leader line at `left: 46px` intended to point at the
+   gutter, but in split view the gutter sits mid-panel (x≈1020 vs x≈685), so the line pointed at
+   nothing. A plain left rule reads better than a misaligned pointer. */
+.lp-hero-caption {
+  margin-top: 14px;
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--ink-faint);
+}
+
+/* Review note, rendered by <DiffView renderExtendLine>. It has to stay on one line: a widget row
+   spans both split columns, so every extra line is dead space in the side that has no content. */
+.lp-note {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.7rem;
+  border-left: 2px solid var(--accent);
+  background: var(--note-bg);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lp-note-avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.lp-note-meta {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.lp-note-body {
+  color: var(--ink-soft);
+}
+
+/* ============================================================
+   Statement band: the one sparse breath between dense panels.
+   ============================================================ */
+
+.lp-statement {
+  /* Symmetric again: this is now a standalone band between two dense sections rather than the
+     heading of the grid that used to follow it. */
+  padding-block: clamp(3.5rem, 7vw, 7rem);
+}
+
+.lp-statement-text {
+  max-width: 18ch;
+  font-size: clamp(1.75rem, 3.4vw, 3rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+/* ============================================================
+   Stat band under the hero
+   ============================================================ */
 .lp-stat {
   display: flex;
   flex-direction: column;

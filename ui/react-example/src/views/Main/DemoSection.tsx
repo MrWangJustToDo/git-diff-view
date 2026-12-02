@@ -14,7 +14,7 @@ export const DemoSection = ({
   onUpdate: (diffFile: DiffFile) => void;
 }) => (
   <section className="lp-page">
-    <div className="mx-auto w-full max-w-[1120px] px-6 py-12 md:px-8 md:py-16">
+    <div className="mx-auto w-full max-w-[1440px] px-6 py-12 md:px-10 md:py-16">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="lp-eyebrow">Live demo</p>
