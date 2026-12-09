@@ -273,3 +273,18 @@ td {
 .diff-multiselect-wrapper .diff-line-num {
   cursor: pointer;
 }
+
+/**
+ * Integer row height.
+ *
+ * The table body uses `line-height: 1.6`, so the row box is `font-size × 1.6` — usually a fraction
+ * (13.5px → 21.6px). Rows are single-line in the non-wrap mode, and every background is painted per
+ * cell, so a fractional row box leaves a 1px seam between rows once the scroll offset is rounded.
+ *
+ * Rounding the product to whole pixels kills the seam and still follows `--diff-font-size--`.
+ * Browsers without `round()` drop the second declaration and keep the 1.6 fallback above it.
+ */
+.diff-style-root .diff-table-body {
+  line-height: 1.6;
+  line-height: round(nearest, calc(var(--diff-font-size--) * 1.6), 1px);
+}
