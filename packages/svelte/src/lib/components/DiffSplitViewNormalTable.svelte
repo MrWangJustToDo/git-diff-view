@@ -44,8 +44,14 @@
 	const onMouseDown = (e: MouseEvent) => {
 		let ele = e.target as HTMLElement | null;
 
+		// Clicking inside an editable widget field must not clear the text selection
+		const isEditable =
+			!!ele &&
+			ele instanceof Element &&
+			!!ele.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
+
 		if (ele && ele?.nodeName === 'BUTTON') {
-			removeAllSelection();
+			if (!isEditable) removeAllSelection();
 			return;
 		}
 
@@ -62,13 +68,13 @@
 					if (selectState.current !== undefined) {
 						selectState.current = undefined;
 						props.onSelect?.(undefined);
-						removeAllSelection();
+						if (!isEditable) removeAllSelection();
 					}
 				} else {
 					if (selectState.current !== props.side) {
 						selectState.current = props.side;
 						props.onSelect?.(props.side);
-						removeAllSelection();
+						if (!isEditable) removeAllSelection();
 					}
 				}
 				return;

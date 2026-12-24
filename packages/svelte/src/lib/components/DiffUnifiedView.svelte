@@ -53,8 +53,14 @@
 
 		if (!styleRef) return;
 
+		// Clicking inside an editable widget field must not clear the text selection
+		const isEditable =
+			!!ele &&
+			ele instanceof Element &&
+			!!ele.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
+
 		if (ele && ele?.nodeName === 'BUTTON') {
-			removeAllSelection();
+			if (!isEditable) removeAllSelection();
 			return;
 		}
 
@@ -71,13 +77,13 @@
 					if (selectState.current !== false) {
 						selectState.current = false;
 						styleRef.innerHTML = '';
-						removeAllSelection();
+						if (!isEditable) removeAllSelection();
 					}
 				} else {
 					if (selectState.current !== true) {
 						selectState.current = true;
 						styleRef.innerHTML = `#${id} [data-state="extend"] {user-select: none} \n#${id} [data-state="hunk"] {user-select: none} \n#${id} [data-state="widget"] {user-select: none}`;
-						removeAllSelection();
+						if (!isEditable) removeAllSelection();
 					}
 				}
 				return;

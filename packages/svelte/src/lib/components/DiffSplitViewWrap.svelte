@@ -66,9 +66,15 @@
 	const onMouseDown = (e: MouseEvent) => {
 		let ele = e.target;
 
+		// Clicking inside an editable widget field must not clear the text selection
+		const isEditable =
+			!!ele &&
+			ele instanceof Element &&
+			!!ele.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
+
 		// need remove all the selection
 		if (ele && ele instanceof HTMLElement && ele.nodeName === 'BUTTON') {
-			removeAllSelection();
+			if (!isEditable) removeAllSelection();
 			return;
 		}
 
@@ -88,7 +94,7 @@
 					selectState.current = SplitSide[side];
 					// @ts-expect-error - dynamic key access
 					onSelect(SplitSide[side]);
-					removeAllSelection();
+					if (!isEditable) removeAllSelection();
 				}
 			}
 			if (state) {
@@ -96,7 +102,7 @@
 					if (selectState.current !== undefined) {
 						selectState.current = undefined;
 						onSelect(undefined);
-						removeAllSelection();
+						if (!isEditable) removeAllSelection();
 					}
 					return;
 				} else {

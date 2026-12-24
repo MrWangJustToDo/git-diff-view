@@ -50,9 +50,15 @@ export const DiffSplitViewWrap = memo(({ diffFile }: { diffFile: DiffFile }) => 
   const onMouseDown: MouseEventHandler<HTMLTableSectionElement> = (e) => {
     let ele: Element | null = e.target as Element;
 
+    // Clicking inside an editable widget field must not clear the text selection
+    const isEditable =
+      !!ele &&
+      ele instanceof Element &&
+      !!ele.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
+
     // need remove all the selection
     if (ele && ele instanceof HTMLElement && ele.nodeName === "BUTTON") {
-      removeAllSelection();
+      if (!isEditable) removeAllSelection();
       return;
     }
 
@@ -61,12 +67,12 @@ export const DiffSplitViewWrap = memo(({ diffFile }: { diffFile: DiffFile }) => 
       const side = ele.getAttribute("data-side") as unknown as SplitSide;
       if (side) {
         setStyle(SplitSide[side] as unknown as SplitSide);
-        removeAllSelection();
+        if (!isEditable) removeAllSelection();
       }
       if (state) {
         if (state === "extend" || state === "hunk" || state === "widget") {
           setStyle(undefined);
-          removeAllSelection();
+          if (!isEditable) removeAllSelection();
           return;
         } else {
           return;

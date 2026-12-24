@@ -53,9 +53,15 @@ export const DiffSplitViewWrap = (props: { diffFile: DiffFile }) => {
   const onMouseDown = (e: MouseEvent) => {
     let ele = e.target;
 
+    // Clicking inside an editable widget field must not clear the text selection
+    const isEditable =
+      !!ele &&
+      ele instanceof Element &&
+      !!ele.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
+
     // need remove all the selection
     if (ele && ele instanceof HTMLElement && ele.nodeName === "BUTTON") {
-      removeAllSelection();
+      if (!isEditable) removeAllSelection();
       return;
     }
 
@@ -75,7 +81,7 @@ export const DiffSplitViewWrap = (props: { diffFile: DiffFile }) => {
           selectState.current = SplitSide[side];
           // @ts-ignore
           onSelect(SplitSide[side]);
-          removeAllSelection();
+          if (!isEditable) removeAllSelection();
         }
       }
       if (state) {
@@ -83,7 +89,7 @@ export const DiffSplitViewWrap = (props: { diffFile: DiffFile }) => {
           if (selectState.current !== undefined) {
             selectState.current = undefined;
             onSelect(undefined);
-            removeAllSelection();
+            if (!isEditable) removeAllSelection();
           }
           return;
         } else {
