@@ -26,8 +26,4 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-.agents/cache
-.agents/memory
-.agents/sessions
-.agents/usage
-.agents/media
+.agents
