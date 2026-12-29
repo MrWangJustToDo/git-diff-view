@@ -31,6 +31,7 @@ export class DiffMultiSelectManager {
     startInfo: null,
     currentRange: null,
   };
+  #paintedRange: LineRange | null = null;
   #preselectedLines: { old?: number[]; new?: number[] } = { old: [], new: [] };
   #boundHandlers: {
     mousedown: (e: MouseEvent) => void;
@@ -62,6 +63,7 @@ export class DiffMultiSelectManager {
     let id: NodeJS.Timeout | null = null;
 
     this.#debounceUpdateVirtual = () => {
+      this.#paintedRange = null;
       if (id) clearTimeout(id);
       id = setTimeout(() => this.#updateVisual(), 16);
     };
@@ -187,9 +189,7 @@ export class DiffMultiSelectManager {
       }
     }
 
-    this.#state.currentRange = range;
-    this.#updateVisual();
-    this.#options.onSelectionChange(range, { ...this.#state });
+    this.#updateDragRange(range);
   }
 
   #handleMouseOver_Unified(e: MouseEvent): void {
@@ -214,8 +214,19 @@ export class DiffMultiSelectManager {
       }
     }
 
+    this.#updateDragRange(range);
+  }
+
+  #updateDragRange(range: LineRange): void {
     this.#state.currentRange = range;
-    this.#updateVisual();
+    const painted = this.#paintedRange;
+    if (
+      painted?.side !== range.side ||
+      painted.startLineNumber !== Math.min(range.startLineNumber, range.endLineNumber) ||
+      painted.endLineNumber !== Math.max(range.startLineNumber, range.endLineNumber)
+    ) {
+      this.#updateVisual();
+    }
     this.#options.onSelectionChange(range, { ...this.#state });
   }
 
@@ -234,6 +245,9 @@ export class DiffMultiSelectManager {
   }
 
   #updateVisual(): void {
+    // Keep a snapshot: callbacks can retain or mutate the current range object.
+    const range = this.#state.currentRange;
+    this.#paintedRange = range ? normalizeRange(range) : null;
     if (this.#options.isUnifiedMode) {
       updateSelectionVisual_Unified(
         this.#container,
@@ -303,8 +317,15 @@ export class DiffMultiSelectManager {
    * Update options
    */
   updateOptions(options: Partial<MultiSelectOptions>): void {
-    const wasEnabled = this.#options.enabled;
-    this.#options = { ...this.#options, ...options } as Required<MultiSelectOptions>;
+    const previous = this.#options;
+    const wasEnabled = previous.enabled;
+    this.#options = { ...previous, ...options } as Required<MultiSelectOptions>;
+    if (
+      this.#options.isUnifiedMode !== previous.isUnifiedMode ||
+      this.#options.selectedClassName !== previous.selectedClassName
+    ) {
+      this.#paintedRange = null;
+    }
 
     if (!wasEnabled && this.#options.enabled) {
       this.#bindEvents();
