@@ -43,7 +43,7 @@ export const DiffUnifiedView = memo(({ diffFile }: { diffFile: DiffFile }) => {
       onCreateUseWidgetHook: s.onCreateUseWidgetHook,
     }));
 
-  useSyncExternalStore(diffFile.subscribe, diffFile.getUpdateCount, diffFile.getUpdateCount);
+  const updateCount = useSyncExternalStore(diffFile.subscribe, diffFile.getUpdateCount, diffFile.getUpdateCount);
 
   useEffect(() => {
     const { setWidget } = useWidget.getReadonlyState();
@@ -64,7 +64,9 @@ export const DiffUnifiedView = memo(({ diffFile }: { diffFile: DiffFile }) => {
 
   const width = Math.max(20, _width + 5);
 
-  const lines = getUnifiedContentLine(diffFile);
+  // The diff file mutates in place; the update count invalidates the visible rows.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const lines = useMemo(() => getUnifiedContentLine(diffFile), [diffFile, updateCount]);
 
   // changes only on content / template rebuilds, not on expand / collapse
   const contentVersion = diffFile.getContentVersion();
