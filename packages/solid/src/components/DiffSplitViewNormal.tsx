@@ -7,7 +7,8 @@ import {
   removeAllSelection,
   syncScroll,
 } from "@git-diff-view/utils";
-import { createEffect, createMemo, createSignal, onCleanup, For } from "solid-js";
+import { createEffect, createMemo, createRenderEffect, createSignal, onCleanup, For } from "solid-js";
+import { isServer } from "solid-js/web";
 
 import { useFontSize, useIsMounted, useTextWidth } from "../hooks";
 
@@ -16,32 +17,19 @@ import { DiffSplitExtendLine } from "./DiffSplitExtendLineNormal";
 import { DiffSplitHunkLine } from "./DiffSplitHunkLineNormal";
 import { DiffSplitWidgetLine } from "./DiffSplitWidgetLineNormal";
 
-import type { DiffFile } from "@git-diff-view/core";
+import type { DiffFile, DiffSplitContentLineItem } from "@git-diff-view/core";
 
 const DiffSplitViewTable = (props: {
   side: SplitSide;
   diffFile: DiffFile;
+  lines: readonly DiffSplitContentLineItem[];
   onSelect?: (side?: SplitSide) => void;
   selectState: { current?: SplitSide };
 }) => {
   const className = createMemo(() => (props.side === SplitSide.new ? "new-diff-table" : "old-diff-table"));
 
-  const getAllLines = () => getSplitContentLines(props.diffFile);
-
-  const [lines, setLines] = createSignal(getAllLines());
-
   // eslint-disable-next-line solid/reactivity -- selectState is a mutable ref-like object, only .current changes
   const selectState = props.selectState;
-
-  createEffect(() => {
-    const init = () => setLines(getAllLines);
-
-    init();
-
-    const cb = props.diffFile.subscribe(init);
-
-    onCleanup(cb);
-  });
 
   const onMouseDown = (e: MouseEvent) => {
     let ele = e.target as HTMLElement | null;
@@ -98,7 +86,7 @@ const DiffSplitViewTable = (props: {
         </tr>
       </thead>
       <tbody class="diff-table-body leading-[1.6]" onMouseDown={onMouseDown}>
-        <For each={lines()}>
+        <For each={props.lines}>
           {(item) => (
             <>
               <DiffSplitHunkLine
@@ -140,6 +128,16 @@ const DiffSplitViewTable = (props: {
 };
 
 export const DiffSplitViewNormal = (props: { diffFile: DiffFile }) => {
+  const [lines, setLines] = createSignal<DiffSplitContentLineItem[]>([]);
+
+  createRenderEffect(() => {
+    const diffFile = props.diffFile;
+    const update = () => setLines(getSplitContentLines(diffFile));
+
+    update();
+    if (!isServer) onCleanup(diffFile.subscribe(update));
+  });
+
   const isMounted = useIsMounted();
 
   const [ref1, setRef1] = createSignal<HTMLDivElement | null>(null);
@@ -201,6 +199,7 @@ export const DiffSplitViewNormal = (props: { diffFile: DiffFile }) => {
         <DiffSplitViewTable
           side={SplitSide.old}
           diffFile={props.diffFile}
+          lines={lines()}
           onSelect={onSelect}
           selectState={selectState}
         />
@@ -219,6 +218,7 @@ export const DiffSplitViewNormal = (props: { diffFile: DiffFile }) => {
         <DiffSplitViewTable
           side={SplitSide.new}
           diffFile={props.diffFile}
+          lines={lines()}
           onSelect={onSelect}
           selectState={selectState}
         />

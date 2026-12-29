@@ -1,16 +1,16 @@
 <script lang="ts">
-	import { getSplitContentLines, SplitSide, type DiffFile } from '@git-diff-view/core';
+	import { SplitSide, type DiffFile, type DiffSplitContentLineItem } from '@git-diff-view/core';
 	import { getDiffIdFromElement, removeAllSelection } from '$lib/utils/dom.js';
 
 	import DiffSplitContentLine from './DiffSplitContentLineNormal.svelte';
 	import DiffSplitExtendLine from './DiffSplitExtendLineNormal.svelte';
 	import DiffSplitHunkLine from './DiffSplitHunkLineNormal.svelte';
 	import DiffSplitWidgetLine from './DiffSplitWidgetLineNormal.svelte';
-	import { onDestroy } from 'svelte';
 
 	interface Props {
 		side: SplitSide;
 		diffFile: DiffFile;
+		lines: readonly DiffSplitContentLineItem[];
 		onSelect?: (side?: SplitSide) => void;
 		selectState: { current?: SplitSide };
 	}
@@ -21,25 +21,7 @@
 		props.side === SplitSide.new ? 'new-diff-table' : 'old-diff-table'
 	);
 
-	const getAllLines = () => getSplitContentLines(props.diffFile);
-
-	let lines = $state(getAllLines());
-
-	const unSubscribe = { current: () => {} };
-
 	const selectState = props.selectState;
-
-	$effect(() => {
-		unSubscribe.current();
-
-		const init = () => (lines = getAllLines());
-
-		init();
-
-		unSubscribe.current = props.diffFile.subscribe(init);
-	});
-
-	onDestroy(() => unSubscribe.current());
 
 	const onMouseDown = (e: MouseEvent) => {
 		let ele = e.target as HTMLElement | null;
@@ -100,7 +82,7 @@
 	</thead>
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<tbody class="diff-table-body leading-[1.6]" onmousedown={onMouseDown}>
-		{#each lines as item}
+		{#each props.lines as item}
 			<DiffSplitHunkLine
 				index={item.index}
 				side={props.side}

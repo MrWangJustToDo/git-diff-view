@@ -2,19 +2,27 @@
 	import { getFontSize } from '$lib/context/fontSize.js';
 	import { useIsMounted } from '$lib/hooks/useIsMounted.svelte.js';
 	import { useTextWidth } from '$lib/hooks/useTextWidth.svelte.js';
-	import { DiffFile, SplitSide } from '@git-diff-view/core';
+	import { getSplitContentLines, SplitSide, type DiffFile } from '@git-diff-view/core';
 	import { borderColorName } from '$lib/utils/color.js';
 	import { diffAsideWidthName, diffFontSizeName } from '$lib/utils/size.js';
 	import { syncScroll } from '$lib/utils/dom.js';
 
 	import DiffSplitViewNormalTable from './DiffSplitViewNormalTable.svelte';
 	import { onDestroy } from 'svelte';
+	import { createSubscriber } from 'svelte/reactivity';
 
 	interface Props {
 		diffFile: DiffFile;
 	}
 
 	let props: Props = $props();
+
+	const subscribeToDiffFile = $derived(createSubscriber(props.diffFile.subscribe));
+
+	const lines = $derived.by(() => {
+		subscribeToDiffFile();
+		return getSplitContentLines(props.diffFile);
+	});
 
 	const isMounted = $derived.by(useIsMounted());
 
@@ -88,6 +96,7 @@
 		<DiffSplitViewNormalTable
 			side={SplitSide.old}
 			diffFile={props.diffFile}
+			{lines}
 			{onSelect}
 			{selectState}
 		/>
@@ -108,6 +117,7 @@
 		<DiffSplitViewNormalTable
 			side={SplitSide.new}
 			diffFile={props.diffFile}
+			{lines}
 			{onSelect}
 			{selectState}
 		/>

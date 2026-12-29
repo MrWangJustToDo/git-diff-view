@@ -7,7 +7,7 @@ import {
   borderColorName,
   getDiffIdFromElement,
 } from "@git-diff-view/utils";
-import { Fragment, computed, defineComponent, ref, watchPostEffect } from "vue";
+import { Fragment, computed, defineComponent, ref, shallowRef, watchPostEffect } from "vue";
 
 import { useFontSize } from "../context";
 import { useIsMounted } from "../hooks/useIsMounted";
@@ -20,22 +20,17 @@ import { DiffSplitHunkLine } from "./DiffSplitHunkLineNormal";
 import { DiffSplitWidgetLine } from "./DiffSplitWidgetLineNormal";
 import { SplitSide } from "./DiffView";
 
-import type { DiffFile } from "@git-diff-view/core";
+import type { DiffFile, DiffSplitContentLineItem } from "@git-diff-view/core";
 
 const DiffSplitViewTable = defineComponent(
   (props: {
     side: SplitSide;
     diffFile: DiffFile;
+    lines: readonly DiffSplitContentLineItem[];
     onSelect?: (side?: SplitSide) => void;
     selectState: { current?: SplitSide };
   }) => {
     const className = computed(() => (props.side === SplitSide.new ? "new-diff-table" : "old-diff-table"));
-
-    const lines = ref(getSplitContentLines(props.diffFile));
-
-    useSubscribeDiffFile(props, (diffFile) => {
-      lines.value = getSplitContentLines(diffFile);
-    });
 
     const selectState = props.selectState;
 
@@ -95,7 +90,7 @@ const DiffSplitViewTable = defineComponent(
             </tr>
           </thead>
           <tbody class="diff-table-body leading-[1.6]" onMousedown={onMouseDown}>
-            {lines.value.map((item) => (
+            {props.lines.map((item) => (
               <Fragment key={item.index}>
                 <DiffSplitHunkLine
                   index={item.index}
@@ -134,11 +129,17 @@ const DiffSplitViewTable = defineComponent(
       );
     };
   },
-  { name: "DiffSplitViewTable", props: ["diffFile", "side", "onSelect", "selectState"] }
+  { name: "DiffSplitViewTable", props: ["diffFile", "lines", "side", "onSelect", "selectState"] }
 );
 
 export const DiffSplitViewNormal = defineComponent(
   (props: { diffFile: DiffFile }) => {
+    const lines = shallowRef<DiffSplitContentLineItem[]>([]);
+
+    useSubscribeDiffFile(props, (diffFile) => {
+      lines.value = getSplitContentLines(diffFile);
+    });
+
     const isMounted = useIsMounted();
 
     const ref1 = ref<HTMLDivElement>();
@@ -200,6 +201,7 @@ export const DiffSplitViewNormal = defineComponent(
             <DiffSplitViewTable
               side={SplitSide.old}
               diffFile={props.diffFile}
+              lines={lines.value}
               onSelect={onSelect}
               selectState={selectState}
             />
@@ -218,6 +220,7 @@ export const DiffSplitViewNormal = defineComponent(
             <DiffSplitViewTable
               side={SplitSide.new}
               diffFile={props.diffFile}
+              lines={lines.value}
               onSelect={onSelect}
               selectState={selectState}
             />

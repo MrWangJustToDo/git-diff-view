@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
-import { getSplitContentLines, type DiffFile } from "@git-diff-view/core";
+import { getSplitContentLines, type DiffFile, type DiffSplitContentLineItem } from "@git-diff-view/core";
 import {
   removeAllSelection,
   syncScroll,
@@ -27,19 +27,19 @@ import type { MouseEventHandler } from "react";
 const DiffSplitViewTable = ({
   side,
   diffFile,
+  lines,
   enableAddWidget,
   enableHighlight,
   onMouseDown,
 }: {
   side: SplitSide;
   diffFile: DiffFile;
+  lines: readonly DiffSplitContentLineItem[];
   enableHighlight: boolean;
   enableAddWidget: boolean;
   onMouseDown?: MouseEventHandler<HTMLTableSectionElement>;
 }) => {
   const className = side === SplitSide.new ? "new-diff-table" : "old-diff-table";
-
-  const lines = getSplitContentLines(diffFile);
 
   // changes only on content / template rebuilds, not on expand / collapse
   const contentVersion = diffFile.getContentVersion();
@@ -103,7 +103,11 @@ export const DiffSplitViewNormal = memo(({ diffFile }: { diffFile: DiffFile }) =
     enableHighlight: s.enableHighlight,
   }));
 
-  useSyncExternalStore(diffFile.subscribe, diffFile.getUpdateCount, diffFile.getUpdateCount);
+  const updateCount = useSyncExternalStore(diffFile.subscribe, diffFile.getUpdateCount, diffFile.getUpdateCount);
+
+  // The diff file mutates in place; the update count invalidates the visible rows.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const lines = React.useMemo(() => getSplitContentLines(diffFile), [diffFile, updateCount]);
 
   useEffect(() => {
     const left = ref1.current;
@@ -199,6 +203,7 @@ export const DiffSplitViewNormal = memo(({ diffFile }: { diffFile: DiffFile }) =
         <DiffSplitViewTable
           side={SplitSide.old}
           diffFile={diffFile}
+          lines={lines}
           enableAddWidget={!!enableAddWidget}
           enableHighlight={!!enableHighlight}
           onMouseDown={onMouseDown}
@@ -219,6 +224,7 @@ export const DiffSplitViewNormal = memo(({ diffFile }: { diffFile: DiffFile }) =
         <DiffSplitViewTable
           side={SplitSide.new}
           diffFile={diffFile}
+          lines={lines}
           enableAddWidget={!!enableAddWidget}
           enableHighlight={!!enableHighlight}
           onMouseDown={onMouseDown}
