@@ -36,6 +36,7 @@ const Flag = ({
   <button
     type="button"
     title={hint}
+    aria-pressed={onClick ? on : undefined}
     disabled={disabled}
     onClick={onClick}
     className={`flag ${on ? "flag-on" : "flag-off"}`}

@@ -1,0 +1,149 @@
+.site-header-inner {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.75rem);
+}
+
+.site-brand,
+.site-header-actions,
+.site-source-link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.site-brand {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.site-brand-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.site-header-actions {
+  margin-inline-start: auto;
+}
+
+.site-source-link {
+  min-height: 34px;
+  padding-inline: 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.site-source-link:hover {
+  background: var(--control-hover);
+}
+
+.site-nav {
+  display: none;
+  height: 100%;
+  gap: 0.25rem;
+}
+
+.site-header-tab {
+  gap: 0.35rem;
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+.site-header-tab[data-current="true"] {
+  border-color: var(--nav-marker);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.site-menu,
+.site-mobile-nav {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.site-menu-label,
+.site-menu-description {
+  display: block;
+}
+
+.site-menu-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.site-menu-description,
+.site-mobile-group p {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.site-menu a[aria-current="page"],
+.site-mobile-nav a[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.site-mobile-nav {
+  position: absolute;
+  inset: calc(100% + 6px) 0.75rem auto;
+  max-height: calc(100dvh - 75px);
+  padding: 0.5rem;
+  overflow-y: auto;
+  box-shadow: 0 8px 24px #0002;
+}
+
+.site-mobile-nav a {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 0.55rem;
+  border-radius: 6px;
+  padding-inline: 0.65rem;
+  font-size: 14px;
+}
+
+.site-mobile-nav a:hover {
+  background: var(--control-hover);
+}
+
+.site-mobile-group {
+  margin-block: 0.35rem;
+  border-block-start: 1px solid var(--line-soft);
+}
+
+.site-mobile-group p {
+  padding: 0.5rem 0.65rem 0.2rem;
+  font-weight: 600;
+}
+
+.site-menu a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+@media (max-width: 47.99em) {
+  .site-source-link span {
+    display: none;
+  }
+}
+
+@media (min-width: 48em) {
+  .site-nav {
+    display: flex;
+  }
+}

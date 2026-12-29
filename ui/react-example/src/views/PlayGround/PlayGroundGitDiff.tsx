@@ -12,11 +12,8 @@ import {
   NumberInput,
   Tooltip,
   Collapse,
-  Container,
   Box,
-  Title,
   Text,
-  Badge,
   Group,
   Stack,
   TextInput,
@@ -27,6 +24,7 @@ import { debounce } from "lodash";
 import { useState, useCallback, useEffect } from "react";
 
 import { CodeEditor } from "../../components/CodeEditor";
+import { WorkbenchPage, WorkbenchPanel } from "../../components/Workbench";
 
 const temp =
   'diff --git a/packages/myreact-reactivity/src/reactive/feature.ts b/packages/myreact-reactivity/src/reactive/feature.ts\nindex 5b301628..15aac42f 100644\n--- a/packages/myreact-reactivity/src/reactive/feature.ts\n+++ b/packages/myreact-reactivity/src/reactive/feature.ts\n@@ -74,7 +74,7 @@ export function createReactive<P extends Record<string, unknown>, S extends Reco\n \n     componentWillUnmount(): void {\n       this.props.$$__instance__$$.onUnmounted.forEach((f) => f());\n-      this.effect.stop();\n+      this.reactiveEffect.stop();\n     }\n \n     shouldComponentUpdate(): boolean {\n@@ -84,7 +84,7 @@ export function createReactive<P extends Record<string, unknown>, S extends Reco\n       return true;\n     }\n \n-    effect = new ReactiveEffect(() => {\n+    reactiveEffect = new ReactiveEffect(() => {\n       const { children, $$__trigger__$$, $$__reactiveState__$$, $$__instance__$$, ...last } = this.props;\n       const targetRender = (render || children) as (props: UnwrapRef<S> & P) => LikeReactNode;\n       const element = targetRender?.({ ...last, ...$$__reactiveState__$$ } as UnwrapRef<S> & P) || null;\n@@ -92,7 +92,7 @@ export function createReactive<P extends Record<string, unknown>, S extends Reco\n     }, this.props.$$__trigger__$$);\n \n     render() {\n-      return createElement(ForBeforeMount, { ["$$__instance__$$"]: this.props.$$__instance__$$, children: this.effect.run() });\n+      return createElement(ForBeforeMount, { ["$$__instance__$$"]: this.props.$$__instance__$$, children: this.reactiveEffect.run() });\n     }\n   }\n \n@@ -104,10 +104,10 @@ export function createReactive<P extends Record<string, unknown>, S extends Reco\n     } & P\n   > {\n     componentWillUnmount(): void {\n-      this.effect.stop();\n+      this.reactiveEffect.stop();\n     }\n \n-    effect = new ReactiveEffect(() => {\n+    reactiveEffect = new ReactiveEffect(() => {\n       const { children, $$__trigger__$$, $$__reactiveState__$$, $$__instance__$$, ...last } = this.props;\n       const targetRender = (render || children) as (props: UnwrapRef<S> & P) => LikeReactNode;\n       const element = targetRender?.({ ...last, ...$$__reactiveState__$$ } as UnwrapRef<S> & P) || null;\n@@ -115,7 +115,7 @@ export function createReactive<P extends Record<string, unknown>, S extends Reco\n     }, this.props.$$__trigger__$$);\n \n     render() {\n-      return this.effect.run();\n+      return this.reactiveEffect.run();\n     }\n   }\n';
@@ -55,7 +53,7 @@ export const PlayGroundGitDiff = () => {
 
   const [content, setContent] = useState(rawTemp);
 
-  const [showConfig, setShowConfig] = useState(true);
+  const [showConfig, setShowConfig] = useState(false);
 
   const setDiffInstanceCb = useCallback(
     debounce((lang: string, diffString: string, content: string) => {
@@ -104,192 +102,137 @@ export const PlayGroundGitDiff = () => {
   const finalDiffInstance = rangeMode ? rangeDiffInstance : diffInstance;
 
   return (
-    <Box className="min-h-screen">
-      <Container size="xl" py="xl">
-        {/* Header */}
-        <Box className="mb-8 text-center">
-          <Group justify="center" gap="xs" mb="md">
-            <Badge
-              size="lg"
-              variant="gradient"
-              gradient={{ from: "blue", to: "cyan", deg: 90 }}
-              leftSection={<IconGitCompare size={16} />}
-            >
-              Playground
-            </Badge>
-          </Group>
-
-          <Title
-            order={1}
-            className="mb-4 bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-4xl font-bold text-transparent md:text-5xl dark:from-blue-400 dark:to-cyan-400"
-          >
-            Git Diff Playground
-          </Title>
-
-          <Text size="lg" c="dimmed" className="mx-auto max-w-2xl">
-            Paste raw git diff output and original file content to preview the diff with syntax highlighting.
-          </Text>
-        </Box>
-
-        {/* Config Panel */}
-        <Box
-          className="mb-6 rounded-xl border border-solid p-5 shadow-sm"
-          style={{
-            borderColor: colorScheme === "light" ? "#e9ecef" : "var(--mantine-color-dark-4)",
-            backgroundColor: colorScheme === "light" ? "#ffffff" : "var(--mantine-color-dark-6)",
-          }}
-        >
-          <Group justify="space-between" mb="md">
-            <Title order={4} className="text-lg">
-              Configuration
-            </Title>
+    <WorkbenchPage
+      category="Playground"
+      title="Git patch"
+      description="Paste git diff output. Add the original file if you want to show more surrounding context."
+    >
+      <WorkbenchPanel
+        title="Diff settings"
+        icon={<IconSettings size={17} aria-hidden="true" />}
+        actions={
+          <div className="flex items-center gap-3">
+            <a className="text-sm font-semibold text-[var(--accent)] hover:underline" href="#diff-preview">
+              Jump to preview
+            </a>
             <Button
-              variant="subtle"
+              variant="default"
               size="compact-sm"
-              color="gray"
               onClick={() => setShowConfig(!showConfig)}
-              leftSection={<IconSettings size={16} />}
+              aria-expanded={showConfig}
             >
-              {showConfig ? "Hide" : "Show"}
+              {showConfig ? "Hide options" : "Show options"}
             </Button>
-          </Group>
+          </div>
+        }
+      >
+        <Collapse in={showConfig}>
+          <Stack gap="md" p="md">
+            <Group gap="sm">
+              <Tooltip label="Fast Diff Template (better line diff)">
+                <Button
+                  variant="light"
+                  size="compact-sm"
+                  color={fastDiffTemplate ? "blue" : "gray"}
+                  onClick={() => setFastDiffTemplate(!fastDiffTemplate)}
+                >
+                  {fastDiffTemplate ? "Fast Diff: ON" : "Fast Diff: OFF"}
+                </Button>
+              </Tooltip>
+              <Tooltip label="Show only a portion of the diff">
+                <Button
+                  variant="light"
+                  size="compact-sm"
+                  color={rangeMode ? "blue" : "gray"}
+                  onClick={() => setRangeMode(!rangeMode)}
+                >
+                  {rangeMode ? "Range: ON" : "Range: OFF"}
+                </Button>
+              </Tooltip>
+              <Tooltip label="Ignore line diff when line length over this value">
+                <NumberInput
+                  size="xs"
+                  value={getMaxLengthToIgnoreLineDiff()}
+                  min={100}
+                  max={6000}
+                  w={120}
+                  onChange={(n) => {
+                    changeMaxLengthToIgnoreLineDiff(Number(n));
+                    reloadDiffInstance();
+                  }}
+                />
+              </Tooltip>
+            </Group>
 
-          <Collapse in={showConfig}>
-            <Stack gap="md">
+            <Collapse in={rangeMode}>
               <Group gap="sm">
-                <Tooltip label="Fast Diff Template (better line diff)">
-                  <Button
-                    variant="light"
-                    size="compact-sm"
-                    color={fastDiffTemplate ? "blue" : "gray"}
-                    onClick={() => setFastDiffTemplate(!fastDiffTemplate)}
-                  >
-                    {fastDiffTemplate ? "Fast Diff: ON" : "Fast Diff: OFF"}
-                  </Button>
-                </Tooltip>
-                <Tooltip label="Show only a portion of the diff">
-                  <Button
-                    variant="light"
-                    size="compact-sm"
-                    color={rangeMode ? "blue" : "gray"}
-                    onClick={() => setRangeMode(!rangeMode)}
-                  >
-                    {rangeMode ? "Range: ON" : "Range: OFF"}
-                  </Button>
-                </Tooltip>
-                <Tooltip label="Ignore line diff when line length over this value">
-                  <NumberInput
-                    size="xs"
-                    value={getMaxLengthToIgnoreLineDiff()}
-                    min={100}
-                    max={6000}
-                    w={120}
-                    onChange={(n) => {
-                      changeMaxLengthToIgnoreLineDiff(Number(n));
-                      reloadDiffInstance();
-                    }}
-                  />
-                </Tooltip>
+                <NumberInput
+                  size="xs"
+                  value={start}
+                  min={0}
+                  label="Range Start"
+                  max={diffInstance?.splitLineLength}
+                  onChange={(n) => setStart(Number(n))}
+                />
+                <NumberInput
+                  size="xs"
+                  value={end}
+                  min={0}
+                  label="Range End"
+                  max={diffInstance?.splitLineLength}
+                  onChange={(n) => setEnd(Number(n))}
+                />
               </Group>
+            </Collapse>
 
-              <Collapse in={rangeMode}>
-                <Group gap="sm">
-                  <NumberInput
-                    size="xs"
-                    value={start}
-                    min={0}
-                    label="Range Start"
-                    max={diffInstance?.splitLineLength}
-                    onChange={(n) => setStart(Number(n))}
-                  />
-                  <NumberInput
-                    size="xs"
-                    value={end}
-                    min={0}
-                    label="Range End"
-                    max={diffInstance?.splitLineLength}
-                    onChange={(n) => setEnd(Number(n))}
-                  />
-                </Group>
-              </Collapse>
+            <TextInput
+              size="sm"
+              label="Syntax Language"
+              placeholder="input syntax lang"
+              value={lang}
+              onChange={(e) => setLang(e.target.value)}
+              w={200}
+            />
+          </Stack>
+        </Collapse>
+      </WorkbenchPanel>
 
-              <TextInput
-                size="sm"
-                label="Syntax Language"
-                placeholder="input syntax lang"
-                value={lang}
-                onChange={(e) => setLang(e.target.value)}
-                w={200}
-              />
-            </Stack>
-          </Collapse>
+      {/* Editor Panels */}
+      <Stack gap="md">
+        <Box className="workbench-surface h-full p-4">
+          <Text fw={500} mb="sm">
+            Git Diff
+          </Text>
+          <CodeEditor code={diffString} onChange={setDiffString} lang="diff" minHeight="200px" />
         </Box>
 
-        {/* Editor Panels */}
-        <Stack gap="md" className="mb-6">
-          <Box
-            className="rounded-xl border border-solid p-4 shadow-sm"
-            style={{
-              borderColor: colorScheme === "light" ? "#e9ecef" : "var(--mantine-color-dark-4)",
-              backgroundColor: colorScheme === "light" ? "#ffffff" : "var(--mantine-color-dark-6)",
-            }}
-          >
-            <Text fw={500} mb="sm">
-              Git Diff
-            </Text>
-            <CodeEditor code={diffString} onChange={setDiffString} lang="diff" minHeight="200px" />
-          </Box>
-
-          <Box
-            className="rounded-xl border border-solid p-4 shadow-sm"
-            style={{
-              borderColor: colorScheme === "light" ? "#e9ecef" : "var(--mantine-color-dark-4)",
-              backgroundColor: colorScheme === "light" ? "#ffffff" : "var(--mantine-color-dark-6)",
-            }}
-          >
-            <Text fw={500} mb="sm">
-              Original File Content (optional)
-            </Text>
-            <CodeEditor code={content} onChange={setContent} lang={lang} minHeight="200px" />
-          </Box>
-        </Stack>
-
-        {/* Diff Preview */}
-        <Box
-          className="overflow-hidden rounded-xl border-2 border-solid"
-          style={{
-            borderColor: colorScheme === "light" ? "var(--mantine-color-gray-2)" : "var(--mantine-color-dark-4)",
-            backgroundColor: colorScheme === "light" ? "white" : "var(--mantine-color-dark-7)",
-          }}
-        >
-          <Group p="md" pb={0}>
-            <IconGitCompare size={20} />
-            <Title order={4}>Preview</Title>
-          </Group>
-
-          {finalDiffInstance ? (
-            <Box p="md">
-              <DiffView<string>
-                className="overflow-hidden rounded-lg border border-solid"
-                style={{
-                  borderColor: colorScheme === "light" ? "#e9ecef" : "var(--mantine-color-dark-5)",
-                }}
-                diffFile={finalDiffInstance}
-                diffViewTheme={colorScheme === "dark" ? "dark" : "light"}
-                diffViewFontSize={13}
-                diffViewHighlight={true}
-                diffViewWrap
-              />
-            </Box>
-          ) : (
-            <Box p="xl" className="text-center">
-              <Text c="dimmed" size="lg">
-                No diff to preview. Paste git diff content above.
-              </Text>
-            </Box>
-          )}
+        <Box className="workbench-surface h-full p-4">
+          <Text fw={500} mb="sm">
+            Original File Content (optional)
+          </Text>
+          <CodeEditor code={content} onChange={setContent} lang={lang} minHeight="200px" />
         </Box>
-      </Container>
-    </Box>
+      </Stack>
+
+      <WorkbenchPanel id="diff-preview" title="Diff preview" icon={<IconGitCompare size={18} aria-hidden="true" />}>
+        {finalDiffInstance ? (
+          <Box className="overflow-auto">
+            <DiffView<string>
+              diffFile={finalDiffInstance}
+              diffViewTheme={colorScheme === "dark" ? "dark" : "light"}
+              diffViewFontSize={13}
+              diffViewHighlight={true}
+              diffViewWrap
+            />
+          </Box>
+        ) : (
+          <Box p="xl" className="text-center">
+            <Text c="dimmed" size="lg">
+              No diff to preview. Paste git diff content above.
+            </Text>
+          </Box>
+        )}
+      </WorkbenchPanel>
+    </WorkbenchPage>
   );
 };

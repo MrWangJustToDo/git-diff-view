@@ -280,66 +280,82 @@
   pointer-events: none;
 }
 
-/* ============================================================
-   Landing page tokens
-   A quiet product page: neutral greys, one accent, soft surfaces.
-   ============================================================ */
+/* Shared product colors for the site chrome and the component examples. */
 :root {
   --app-header: 56px;
-  --canvas: #ffffff;
-  --canvas-soft: #fafafa;
-  --surface: #ffffff;
-  --line: rgba(24, 24, 27, 0.1);
-  --line-soft: rgba(24, 24, 27, 0.06);
-  --ink: #18181b;
-  --ink-soft: #52525b;
-  --ink-faint: #8b8b93;
-  --accent: #2f7a5a;
-  --on-accent: #ffffff;
-  --accent-soft: rgba(47, 122, 90, 0.09);
-  /* Diff semantics. Kept translucent even in light mode so the frame reads as output, not as UI. */
-  --add-soft: rgba(46, 160, 67, 0.12);
-  --add-ink: #1a7f37;
-  --del-soft: rgba(248, 81, 73, 0.1);
-  --del-ink: #cf222e;
-  --note-bg: rgba(47, 122, 90, 0.07);
-  --hero-glow: rgba(47, 122, 90, 0.1);
-  --page-tint: rgba(47, 122, 90, 0.035);
-  --shadow-card: 0 1px 2px rgba(24, 24, 27, 0.04), 0 8px 24px -12px rgba(24, 24, 27, 0.12);
+  --canvas: #fff;
+  --canvas-soft: #f6f8fa;
+  --surface: #fff;
+  --line: #d1d9e0;
+  --line-soft: #d8dee4;
+  --ink: #1f2328;
+  --ink-soft: #59636e;
+  --ink-faint: #59636e;
+  --accent: #0969da;
+  --on-accent: #fff;
+  --accent-soft: #ddf4ff;
+  --control-hover: #eaeef2;
+  --button-primary: #1a7f37;
+  --button-primary-hover: #156d2e;
+  --button-primary-border: #1f232826;
+  --nav-marker: #fd8c73;
+  --change-add: #1a7f37;
+  --change-remove: #d1242f;
+  --shadow-card: 0 1px 2px #1f23280d;
 }
 
 [data-mantine-color-scheme="dark"] {
-  --canvas: #0d0d0f;
-  --canvas-soft: #121215;
-  --surface: #16161a;
-  --line: rgba(255, 255, 255, 0.1);
-  --line-soft: rgba(255, 255, 255, 0.06);
-  --ink: #f4f4f5;
-  --ink-soft: #a1a1aa;
-  --ink-faint: #71717a;
-  --accent: #6ee7b7;
-  --on-accent: #06170f;
-  --accent-soft: rgba(110, 231, 183, 0.12);
-  --add-soft: rgba(46, 160, 67, 0.15);
-  --add-ink: #3fb950;
-  --del-soft: rgba(248, 81, 73, 0.1);
-  --del-ink: #f85149;
-  /* Half of --accent-soft: on the dark panel a 12% mint wash outshines the added lines. */
-  --note-bg: rgba(110, 231, 183, 0.06);
-  --hero-glow: rgba(90, 190, 155, 0.22);
-  --page-tint: rgba(90, 190, 155, 0.07);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+  --canvas: #0d1117;
+  --canvas-soft: #161b22;
+  --surface: #0d1117;
+  --line: #3d444d;
+  --line-soft: #30363d;
+  --ink: #f0f6fc;
+  --ink-soft: #a0a9b5;
+  --ink-faint: #9198a1;
+  --accent: #58a6ff;
+  --on-accent: #0d1117;
+  --accent-soft: #172d47;
+  --control-hover: #262c36;
+  --button-primary: #238636;
+  --button-primary-hover: #1a7f37;
+  --button-primary-border: #ffffff26;
+  --nav-marker: #f78166;
+  --change-add: #3fb950;
+  --change-remove: #f85149;
+  --shadow-card: 0 1px 2px #0004;
+}
+
+.site-header {
+  border-bottom: 1px solid var(--line);
+  background: var(--canvas-soft);
+}
+
+.site-header-tab {
+  display: inline-flex;
+  height: 100%;
+  align-items: center;
+  margin-top: 1px;
+  border-bottom: 2px solid transparent;
+  padding-inline: 0.6rem;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.site-header-tab:hover {
+  background: var(--control-hover);
+  color: var(--ink);
+}
+
+.site-header-tab[aria-current="page"] {
+  border-color: var(--nav-marker);
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .lp-page {
   background-color: var(--canvas);
   color: var(--ink);
-}
-
-/* One very restrained vertical tint across the whole page so large flat areas are not dead flat */
-.lp-page-wrap {
-  background-image: linear-gradient(180deg, var(--page-tint), transparent 520px);
-  background-repeat: no-repeat;
 }
 
 .lp-band {
@@ -372,37 +388,13 @@
 /* Rounded surface used for the demo shell and the cards */
 .lp-card {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--surface);
   box-shadow: var(--shadow-card);
   transition:
     border-color 0.15s ease,
     box-shadow 0.15s ease,
     transform 0.15s ease;
-}
-
-.lp-card-hover:hover {
-  border-color: rgba(47, 122, 90, 0.4);
-  transform: translateY(-1px);
-}
-
-/* Inline command block */
-.lp-cmd {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.5rem 0.7rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--canvas-soft);
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  color: var(--ink);
-  transition: border-color 0.15s ease;
-}
-
-.lp-cmd:hover {
-  border-color: var(--accent);
 }
 
 /* Compact flag row used by the live demo configuration panel */
@@ -429,271 +421,6 @@
 .flag:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-}
-
-/* ============================================================
-   Hero extras: the code card (A), the stat band (B) and the
-   tinted icon tile used by the capability cards (D).
-   ============================================================ */
-
-/* Soft wash behind the hero: anchored to the top edge and covering the whole section, so it
-   reads as a gradient rather than a floating oval. */
-.lp-hero {
-  position: relative;
-  overflow: hidden;
-  background-image: radial-gradient(90% 120% at 50% -20%, var(--hero-glow), transparent 62%);
-  background-repeat: no-repeat;
-}
-
-.lp-hero > * {
-  position: relative;
-}
-
-/* Code card: dark surface in both schemes, it reads as an editor */
-.lp-code {
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  background: #0f1115;
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.4),
-    0 24px 48px -24px rgba(0, 0, 0, 0.5);
-  overflow: hidden;
-}
-
-.lp-code-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.55rem 0.75rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: #8b93a1;
-}
-
-.lp-code-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-}
-
-.lp-code-body {
-  padding: 0.9rem 1rem 1rem;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  line-height: 1.8;
-  color: #d6dae2;
-  overflow-x: auto;
-}
-
-.lp-code .tok-key,
-.lp-code .tok-tag {
-  color: #c792ea;
-}
-
-.lp-code .tok-str {
-  color: #a5e3a1;
-}
-
-.lp-code .tok-fn {
-  color: #82aaff;
-}
-
-.lp-code .tok-cmt {
-  color: #5f6773;
-}
-
-.lp-code .tok-punc {
-  color: #7d8590;
-}
-
-.lp-code .tok-attr {
-  color: #ffcb6b;
-}
-
-/* ============================================================
-   Hero, option A: copy on the left, the real component on the
-   right. The frame is chrome; everything inside it is <DiffView>
-   output, so these rules never touch diff internals.
-   ============================================================ */
-
-.lp-hero-title {
-  font-size: clamp(2.5rem, 4.6vw, 4rem);
-  line-height: 1.04;
-  letter-spacing: -0.03em;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.lp-hero-panel {
-  position: relative;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
-  overflow: hidden;
-}
-
-/* Inline pill in the file bar. A corner tag straddling the panel border used to sit here, but it
-   overlapped and covered the Split/Unified switch. */
-.lp-panel-tag {
-  padding: 0.1rem 0.35rem;
-  border: 1px solid var(--line-soft);
-  border-radius: 4px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-}
-
-.lp-panel-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  height: 35px;
-  padding: 0 0.65rem;
-  border-bottom: 1px solid var(--line-soft);
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-
-.lp-panel-path {
-  color: var(--ink-soft);
-}
-
-/* Additions and deletions joined into a single capsule, the way review tools show them. */
-.lp-panel-count {
-  display: inline-flex;
-  align-items: stretch;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  line-height: 1;
-}
-
-.lp-panel-count-add {
-  padding: 0.2rem 0.4rem;
-  background: var(--add-soft);
-  color: var(--add-ink);
-}
-
-.lp-panel-count-del {
-  padding: 0.2rem 0.4rem;
-  border-left: 1px solid var(--line);
-  background: var(--del-soft);
-  color: var(--del-ink);
-}
-
-.lp-panel-toggle {
-  display: inline-flex;
-  gap: 0.15rem;
-  margin-left: auto;
-}
-
-.lp-panel-toggle button {
-  padding: 0.15rem 0.45rem;
-  border-radius: 5px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  transition:
-    color 0.15s ease,
-    background-color 0.15s ease;
-}
-
-.lp-toggle-on {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.lp-toggle-off {
-  color: var(--ink-faint);
-}
-
-.lp-toggle-off:hover {
-  color: var(--ink);
-}
-
-.lp-panel-body {
-  max-height: 420px;
-  overflow: auto;
-}
-
-/* Caption under the panel. It used to carry a leader line at `left: 46px` intended to point at the
-   gutter, but in split view the gutter sits mid-panel (x≈1020 vs x≈685), so the line pointed at
-   nothing. A plain left rule reads better than a misaligned pointer. */
-.lp-hero-caption {
-  margin-top: 14px;
-  padding-left: 10px;
-  border-left: 1px solid var(--line);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1.6;
-  color: var(--ink-faint);
-}
-
-/* Review note, rendered by <DiffView renderExtendLine>. It has to stay on one line: a widget row
-   spans both split columns, so every extra line is dead space in the side that has no content. */
-.lp-note {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.35rem 0.7rem;
-  border-left: 2px solid var(--accent);
-  background: var(--note-bg);
-  font-size: 12px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.lp-note-avatar {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 10px;
-  font-weight: 600;
-}
-
-.lp-note-meta {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-}
-
-.lp-note-body {
-  color: var(--ink-soft);
-}
-
-/* ============================================================
-   Statement band: the one sparse breath between dense panels.
-   ============================================================ */
-
-.lp-statement {
-  /* Symmetric again: this is now a standalone band between two dense sections rather than the
-     heading of the grid that used to follow it. */
-  padding-block: clamp(3.5rem, 7vw, 7rem);
-}
-
-.lp-statement-text {
-  max-width: 18ch;
-  font-size: clamp(1.75rem, 3.4vw, 3rem);
-  font-weight: 600;
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-  color: var(--ink);
 }
 
 /* ============================================================

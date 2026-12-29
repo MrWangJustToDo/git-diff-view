@@ -12,11 +12,8 @@ import {
   NumberInput,
   Tooltip,
   Collapse,
-  Container,
   Box,
-  Title,
   Text,
-  Badge,
   Group,
   Stack,
   TextInput,
@@ -28,6 +25,7 @@ import { debounce } from "lodash";
 import { useState, useCallback, useEffect } from "react";
 
 import { CodeEditor } from "../../components/CodeEditor";
+import { WorkbenchPage, WorkbenchPanel } from "../../components/Workbench";
 
 import type { DiffFile } from "@git-diff-view/react";
 
@@ -58,7 +56,7 @@ export const PlayGroundFileDiff = () => {
 
   const [file2, setFile2] = useState(defaultFile2);
 
-  const [showConfig, setShowConfig] = useState(true);
+  const [showConfig, setShowConfig] = useState(false);
 
   const { colorScheme } = useMantineColorScheme();
 
@@ -110,210 +108,157 @@ export const PlayGroundFileDiff = () => {
   const finalDiffInstance = rangeMode ? rangeDiffInstance : diffInstance;
 
   return (
-    <Box className="min-h-screen">
-      <Container size="xl" py="xl">
-        {/* Header */}
-        <Box className="mb-8 text-center">
-          <Group justify="center" gap="xs" mb="md">
-            <Badge
-              size="lg"
-              variant="gradient"
-              gradient={{ from: "teal", to: "green", deg: 90 }}
-              leftSection={<IconFileDiff size={16} />}
-            >
-              Playground
-            </Badge>
-          </Group>
-
-          <Title
-            order={1}
-            className="mb-4 bg-gradient-to-r from-teal-600 to-green-600 bg-clip-text text-4xl font-bold text-transparent md:text-5xl dark:from-teal-400 dark:to-green-400"
-          >
-            File Diff Playground
-          </Title>
-
-          <Text size="lg" c="dimmed" className="mx-auto max-w-2xl">
-            Compare two files side by side and generate a diff view on the fly.
-          </Text>
-        </Box>
-
-        {/* Config Panel */}
-        <Box
-          className="mb-6 rounded-xl border border-solid p-5 shadow-sm"
-          style={{
-            borderColor: colorScheme === "light" ? "#e9ecef" : "var(--mantine-color-dark-4)",
-            backgroundColor: colorScheme === "light" ? "#ffffff" : "var(--mantine-color-dark-6)",
-          }}
-        >
-          <Group justify="space-between" mb="md">
-            <Title order={4} className="text-lg">
-              Configuration
-            </Title>
+    <WorkbenchPage
+      category="Playground"
+      title="File comparison"
+      description="Paste two versions of a file to generate a highlighted diff. The preview updates after you stop typing."
+    >
+      <WorkbenchPanel
+        title="Diff settings"
+        icon={<IconSettings size={17} aria-hidden="true" />}
+        actions={
+          <div className="flex items-center gap-3">
+            <a className="text-sm font-semibold text-[var(--accent)] hover:underline" href="#diff-preview">
+              Jump to preview
+            </a>
             <Button
-              variant="subtle"
+              variant="default"
               size="compact-sm"
-              color="gray"
               onClick={() => setShowConfig(!showConfig)}
-              leftSection={<IconSettings size={16} />}
+              aria-expanded={showConfig}
             >
-              {showConfig ? "Hide" : "Show"}
+              {showConfig ? "Hide options" : "Show options"}
             </Button>
-          </Group>
+          </div>
+        }
+      >
+        <Collapse in={showConfig}>
+          <Stack gap="md" p="md">
+            <Group gap="sm">
+              <Tooltip label="Ignore whitespace differences">
+                <Button
+                  variant="light"
+                  size="compact-sm"
+                  color={ignoreWhiteSpace ? "blue" : "gray"}
+                  onClick={() => setIgnoreWhiteSpace(!ignoreWhiteSpace)}
+                >
+                  {ignoreWhiteSpace ? "Whitespace: Ignore" : "Whitespace: Compare"}
+                </Button>
+              </Tooltip>
+              <Tooltip label="Fast Diff Template (better line diff)">
+                <Button
+                  variant="light"
+                  size="compact-sm"
+                  color={fastDiffTemplate ? "blue" : "gray"}
+                  onClick={() => setFastDiffTemplate(!fastDiffTemplate)}
+                >
+                  {fastDiffTemplate ? "Fast Diff: ON" : "Fast Diff: OFF"}
+                </Button>
+              </Tooltip>
+              <Tooltip label="Show only a portion of the diff">
+                <Button
+                  variant="light"
+                  size="compact-sm"
+                  color={rangeMode ? "blue" : "gray"}
+                  onClick={() => setRangeMode(!rangeMode)}
+                >
+                  {rangeMode ? "Range: ON" : "Range: OFF"}
+                </Button>
+              </Tooltip>
+              <Tooltip label="Ignore line diff when line length over this value">
+                <NumberInput
+                  size="xs"
+                  value={getMaxLengthToIgnoreLineDiff()}
+                  min={100}
+                  max={6000}
+                  w={120}
+                  onChange={(n) => {
+                    changeMaxLengthToIgnoreLineDiff(Number(n));
+                    reloadDiffInstance();
+                  }}
+                />
+              </Tooltip>
+            </Group>
 
-          <Collapse in={showConfig}>
-            <Stack gap="md">
+            <Collapse in={rangeMode}>
               <Group gap="sm">
-                <Tooltip label="Ignore whitespace differences">
-                  <Button
-                    variant="light"
-                    size="compact-sm"
-                    color={ignoreWhiteSpace ? "blue" : "gray"}
-                    onClick={() => setIgnoreWhiteSpace(!ignoreWhiteSpace)}
-                  >
-                    {ignoreWhiteSpace ? "Whitespace: Ignore" : "Whitespace: Compare"}
-                  </Button>
-                </Tooltip>
-                <Tooltip label="Fast Diff Template (better line diff)">
-                  <Button
-                    variant="light"
-                    size="compact-sm"
-                    color={fastDiffTemplate ? "blue" : "gray"}
-                    onClick={() => setFastDiffTemplate(!fastDiffTemplate)}
-                  >
-                    {fastDiffTemplate ? "Fast Diff: ON" : "Fast Diff: OFF"}
-                  </Button>
-                </Tooltip>
-                <Tooltip label="Show only a portion of the diff">
-                  <Button
-                    variant="light"
-                    size="compact-sm"
-                    color={rangeMode ? "blue" : "gray"}
-                    onClick={() => setRangeMode(!rangeMode)}
-                  >
-                    {rangeMode ? "Range: ON" : "Range: OFF"}
-                  </Button>
-                </Tooltip>
-                <Tooltip label="Ignore line diff when line length over this value">
-                  <NumberInput
-                    size="xs"
-                    value={getMaxLengthToIgnoreLineDiff()}
-                    min={100}
-                    max={6000}
-                    w={120}
-                    onChange={(n) => {
-                      changeMaxLengthToIgnoreLineDiff(Number(n));
-                      reloadDiffInstance();
-                    }}
-                  />
-                </Tooltip>
-              </Group>
-
-              <Collapse in={rangeMode}>
-                <Group gap="sm">
-                  <NumberInput
-                    size="xs"
-                    value={start}
-                    min={0}
-                    label="Range Start"
-                    max={diffInstance?.splitLineLength}
-                    onChange={(n) => setStart(Number(n))}
-                  />
-                  <NumberInput
-                    size="xs"
-                    value={end}
-                    min={0}
-                    label="Range End"
-                    max={diffInstance?.splitLineLength}
-                    onChange={(n) => setEnd(Number(n))}
-                  />
-                </Group>
-              </Collapse>
-            </Stack>
-          </Collapse>
-        </Box>
-
-        {/* Editor Panels */}
-        <Grid gutter="md" className="mb-6">
-          <Grid.Col span={{ base: 12, md: 6 }}>
-            <Box
-              className="h-full rounded-xl border border-solid p-4 shadow-sm"
-              style={{
-                borderColor: colorScheme === "light" ? "#e9ecef" : "var(--mantine-color-dark-4)",
-                backgroundColor: colorScheme === "light" ? "#ffffff" : "var(--mantine-color-dark-6)",
-              }}
-            >
-              <Group justify="space-between" mb="sm">
-                <Text fw={500}>File 1</Text>
-                <TextInput
+                <NumberInput
                   size="xs"
-                  placeholder="lang"
-                  value={lang1}
-                  onChange={(e) => setLang1(e.target.value)}
-                  w={80}
+                  value={start}
+                  min={0}
+                  label="Range Start"
+                  max={diffInstance?.splitLineLength}
+                  onChange={(n) => setStart(Number(n))}
+                />
+                <NumberInput
+                  size="xs"
+                  value={end}
+                  min={0}
+                  label="Range End"
+                  max={diffInstance?.splitLineLength}
+                  onChange={(n) => setEnd(Number(n))}
                 />
               </Group>
-              <CodeEditor code={file1} onChange={setFile1} lang={lang1} minHeight="200px" />
-            </Box>
-          </Grid.Col>
-          <Grid.Col span={{ base: 12, md: 6 }}>
-            <Box
-              className="h-full rounded-xl border border-solid p-4 shadow-sm"
-              style={{
-                borderColor: colorScheme === "light" ? "#e9ecef" : "var(--mantine-color-dark-4)",
-                backgroundColor: colorScheme === "light" ? "#ffffff" : "var(--mantine-color-dark-6)",
-              }}
-            >
-              <Group justify="space-between" mb="sm">
-                <Text fw={500}>File 2</Text>
-                <TextInput
-                  size="xs"
-                  placeholder="lang"
-                  value={lang2}
-                  onChange={(e) => setLang2(e.target.value)}
-                  w={80}
-                />
-              </Group>
-              <CodeEditor code={file2} onChange={setFile2} lang={lang2} minHeight="200px" />
-            </Box>
-          </Grid.Col>
-        </Grid>
+            </Collapse>
+          </Stack>
+        </Collapse>
+      </WorkbenchPanel>
 
-        {/* Diff Preview */}
-        <Box
-          className="overflow-hidden rounded-xl border-2 border-solid"
-          style={{
-            borderColor: colorScheme === "light" ? "var(--mantine-color-gray-2)" : "var(--mantine-color-dark-4)",
-            backgroundColor: colorScheme === "light" ? "white" : "var(--mantine-color-dark-7)",
-          }}
-        >
-          <Group p="md" pb={0}>
-            <IconFileDiff size={20} />
-            <Title order={4}>Preview</Title>
-          </Group>
-
-          {finalDiffInstance ? (
-            <Box p="md">
-              <DiffView<string>
-                className="overflow-hidden rounded-lg border border-solid"
-                style={{
-                  borderColor: colorScheme === "light" ? "#e9ecef" : "var(--mantine-color-dark-5)",
-                }}
-                diffFile={finalDiffInstance}
-                diffViewFontSize={13}
-                diffViewTheme={colorScheme === "dark" ? "dark" : "light"}
-                diffViewHighlight={true}
-                diffViewWrap
+      {/* Editor Panels */}
+      <Grid gutter="md">
+        <Grid.Col span={{ base: 12, md: 6 }}>
+          <Box className="workbench-surface h-full p-4">
+            <Group justify="space-between" mb="sm">
+              <Text fw={500}>Before</Text>
+              <TextInput
+                size="xs"
+                placeholder="Language"
+                aria-label="Before file language"
+                value={lang1}
+                onChange={(e) => setLang1(e.target.value)}
+                w={80}
               />
-            </Box>
-          ) : (
-            <Box p="xl" className="text-center">
-              <Text c="dimmed" size="lg">
-                No diff to preview. Provide file contents above.
-              </Text>
-            </Box>
-          )}
-        </Box>
-      </Container>
-    </Box>
+            </Group>
+            <CodeEditor code={file1} onChange={setFile1} lang={lang1} minHeight="200px" />
+          </Box>
+        </Grid.Col>
+        <Grid.Col span={{ base: 12, md: 6 }}>
+          <Box className="workbench-surface h-full p-4">
+            <Group justify="space-between" mb="sm">
+              <Text fw={500}>After</Text>
+              <TextInput
+                size="xs"
+                placeholder="Language"
+                aria-label="After file language"
+                value={lang2}
+                onChange={(e) => setLang2(e.target.value)}
+                w={80}
+              />
+            </Group>
+            <CodeEditor code={file2} onChange={setFile2} lang={lang2} minHeight="200px" />
+          </Box>
+        </Grid.Col>
+      </Grid>
+
+      <WorkbenchPanel id="diff-preview" title="Diff preview" icon={<IconFileDiff size={18} aria-hidden="true" />}>
+        {finalDiffInstance ? (
+          <Box className="overflow-auto">
+            <DiffView<string>
+              diffFile={finalDiffInstance}
+              diffViewFontSize={13}
+              diffViewTheme={colorScheme === "dark" ? "dark" : "light"}
+              diffViewHighlight={true}
+              diffViewWrap
+            />
+          </Box>
+        ) : (
+          <Box p="xl" className="text-center">
+            <Text c="dimmed" size="lg">
+              No diff to preview. Provide file contents above.
+            </Text>
+          </Box>
+        )}
+      </WorkbenchPanel>
+    </WorkbenchPage>
   );
 };

@@ -1,153 +1,71 @@
+import { CopyButton } from "@mantine/core";
+import { IconCheck, IconCopy } from "@tabler/icons-react";
 import { useState } from "react";
 
 import { useCodeTokens } from "../../hooks/useCodeTokens";
 
-import type { BundledLanguage } from "@git-diff-view/shiki";
+import { EditableExample } from "./QuickStartSection";
 
-/**
- * Six runtimes, one diff file.
- *
- * The point of the section is that the *parsed model* is portable: the same `DiffFile` instance is
- * handed to whichever wrapper the app already uses, so parsing happens once no matter how many
- * frameworks render it. Each tab shows the whole integration — if a runtime needed more code than
- * this it would not belong on the homepage.
- */
+import type { BundledLanguage } from "@git-diff-view/shiki";
 
 type RuntimeKey = "react" | "vue" | "solid" | "svelte" | "lynx" | "ink";
 
-type Runtime = {
-  key: RuntimeKey;
-  label: string;
-  pkg: string;
-  lang: BundledLanguage;
-  note: string;
-  /** One sentence about what this snippet is actually doing, shown beside it. */
-  reading: string;
-};
+const runtimes = [
+  { key: "react", label: "React", lang: "tsx", packageName: "react" },
+  { key: "vue", label: "Vue", lang: "vue", packageName: "vue" },
+  { key: "solid", label: "Solid", lang: "tsx", packageName: "solid" },
+  { key: "svelte", label: "Svelte", lang: "svelte", packageName: "svelte" },
+  { key: "lynx", label: "Lynx", lang: "tsx", packageName: "lynx" },
+  { key: "ink", label: "Ink", lang: "tsx", packageName: "cli" },
+] as const;
 
-const runtimes: Runtime[] = [
-  {
-    key: "react",
-    label: "React",
-    pkg: "@git-diff-view/react",
-    lang: "tsx",
-    note: "The instance is built outside render, so a parent re-render never re-parses.",
-    reading: "`createInstance` + `initRaw` build the row model; the component only paints it.",
-  },
-  {
-    key: "vue",
-    label: "Vue",
-    pkg: "@git-diff-view/vue",
-    lang: "vue",
-    note: "Script setup with the file behind a `computed`, so Vue never re-runs the parse.",
-    reading: "Props pass straight through — no adapter, no plugin, no Vite config.",
-  },
-  {
-    key: "solid",
-    label: "Solid",
-    pkg: "@git-diff-view/solid",
-    lang: "tsx",
-    note: "Fine-grained reactivity: switching split ⇄ unified updates rows, not the parse.",
-    reading: "Same props object as React, read through a signal instead of a snapshot.",
-  },
-  {
-    key: "svelte",
-    label: "Svelte",
-    pkg: "@git-diff-view/svelte",
-    lang: "svelte",
-    note: "The wrapper clones the file once and merges bundle updates instead of re-parsing.",
-    reading: "One import line in the style tag is the entire setup cost.",
-  },
-  {
-    key: "lynx",
-    label: "Lynx",
-    pkg: "@git-diff-view/lynx",
-    lang: "tsx",
-    note: "Same component shape on the Lynx runtime, for native-feeling mobile targets.",
-    reading: "No DOM assumptions in the core, so the renderer is the only thing that changes.",
-  },
-  {
-    key: "ink",
-    label: "Ink",
-    pkg: "@git-diff-view/cli",
-    lang: "tsx",
-    note: "Terminal output: the same model, drawn into an Ink scroll region instead of the DOM.",
-    reading: "The renderer swaps the output surface; parsing and diffing stay shared.",
-  },
-];
+// Every example uses the same patch. Only the renderer setup changes.
+const sampleData = `const data = {
+  oldFile: { fileName: "example.ts", content: "const value = 1;\\n" },
+  newFile: { fileName: "example.ts", content: "const value = 2;\\n" },
+  hunks: ["@@ -1 +1 @@\\n-const value = 1;\\n+const value = 2;\\n"],
+};`;
 
-const snippets: Record<RuntimeKey, string> = {
-  react: `import { DiffFile, DiffView } from "@git-diff-view/react";
+const browserSnippet = (pkg: string) => `import { DiffModeEnum, DiffView } from "${pkg}";
+import "${pkg}/styles/diff-view.css";
 
-const diffFile = DiffFile.createInstance({
-  oldFile: { fileName: "a.ts", content: oldText },
-  newFile: { fileName: "b.ts", content: newText },
-});
-diffFile.initRaw();
+${sampleData}
 
 export const App = () => (
-  <DiffView diffFile={diffFile} diffViewMode="split" diffViewHighlight />
-);`,
+  <DiffView data={data} diffViewMode={DiffModeEnum.Split} diffViewHighlight />
+);`;
+
+const snippets: Record<RuntimeKey, string> = {
+  react: browserSnippet("@git-diff-view/react"),
   vue: `<script setup lang="ts">
-import { DiffFile, DiffView } from "@git-diff-view/vue";
-import { computed } from "vue";
+import { DiffModeEnum, DiffView } from "@git-diff-view/vue";
+import "@git-diff-view/vue/styles/diff-view.css";
 
-const diffFile = DiffFile.createInstance({
-  oldFile: { fileName: "a.ts", content: oldText },
-  newFile: { fileName: "b.ts", content: newText },
-});
-diffFile.initRaw();
-
-const file = computed(() => diffFile);
+${sampleData}
 </script>
 
 <template>
-  <DiffView :diff-file="file" diff-view-mode="split" diff-view-highlight />
+  <DiffView :data="data" :diff-view-mode="DiffModeEnum.Split" diff-view-highlight />
 </template>`,
-  solid: `import { DiffFile, DiffView } from "@git-diff-view/solid";
-
-const diffFile = DiffFile.createInstance({
-  oldFile: { fileName: "a.ts", content: oldText },
-  newFile: { fileName: "b.ts", content: newText },
-});
-diffFile.initRaw();
-
-export const App = () => (
-  <DiffView diffFile={diffFile} diffViewMode="split" diffViewHighlight />
-);`,
+  solid: browserSnippet("@git-diff-view/solid"),
   svelte: `<script lang="ts">
-  import { DiffFile, DiffView } from "@git-diff-view/svelte";
+  import { DiffModeEnum, DiffView } from "@git-diff-view/svelte";
+  import "@git-diff-view/svelte/styles/diff-view.css";
 
-  const diffFile = DiffFile.createInstance({
-    oldFile: { fileName: "a.ts", content: oldText },
-    newFile: { fileName: "b.ts", content: newText },
-  });
-  diffFile.initRaw();
+${sampleData
+  .split("\n")
+  .map((line) => `  ${line}`)
+  .join("\n")}
 </script>
 
-<DiffView {diffFile} diffViewMode="split" diffViewHighlight />`,
-  lynx: `import { DiffFile, DiffView } from "@git-diff-view/lynx";
-
-const diffFile = DiffFile.createInstance({
-  oldFile: { fileName: "a.ts", content: oldText },
-  newFile: { fileName: "b.ts", content: newText },
-});
-diffFile.initRaw();
-
-export const App = () => (
-  <DiffView diffFile={diffFile} diffViewMode="split" diffViewHighlight />
-);`,
-  ink: `import { DiffFile } from "@git-diff-view/core";
+<DiffView {data} diffViewMode={DiffModeEnum.Split} diffViewHighlight />`,
+  lynx: browserSnippet("@git-diff-view/lynx"),
+  ink: `import { DiffModeEnum, DiffView } from "@git-diff-view/cli";
 import { render } from "ink";
-import { CodeView } from "@git-diff-view/cli";
 
-const diffFile = DiffFile.createInstance({
-  oldFile: { fileName: "a.ts", content: oldText },
-  newFile: { fileName: "b.ts", content: newText },
-});
-diffFile.initRaw();
+${sampleData}
 
-render(<CodeView diffFile={diffFile} mode="split" />);`,
+render(<DiffView data={data} diffViewMode={DiffModeEnum.Split} diffViewHighlight />);`,
 };
 
 /**
@@ -190,60 +108,89 @@ const CodeBlock = ({ code, lang }: { code: string; lang: BundledLanguage }) => {
 
 export const RuntimeTabs = () => {
   const [active, setActive] = useState<RuntimeKey>("react");
+  const [showEditor, setShowEditor] = useState(false);
+  const editable = active === "react" || active === "vue" || (active === "ink" && __MY_REACT__);
 
   const current = runtimes.find((runtime) => runtime.key === active) ?? runtimes[0];
 
+  const command = `npm install @git-diff-view/${current.packageName}${active === "ink" ? " ink" : ""}`;
+
   return (
-    <section className="lp-band border-b border-solid border-[var(--line-soft)]">
-      <div className="mx-auto w-full max-w-[1440px] px-6 py-14 md:px-10 md:py-20">
+    <section
+      id="get-started"
+      className="lp-band lp-anchor border-y border-solid border-[var(--line-soft)]"
+      aria-labelledby="get-started-title"
+    >
+      <div className="mx-auto w-full max-w-[1440px] px-5 py-14 md:px-10 md:py-20">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="lp-eyebrow">One file, six runtimes</p>
-            <h2 className="lp-title mt-2 text-[1.6rem]">Parsed once, rendered anywhere</h2>
+            <p className="lp-eyebrow">Get started</p>
+            <h2 id="get-started-title" className="lp-title lp-landing-heading mt-2">
+              Add a diff to your app
+            </h2>
           </div>
           <p className="lp-lead max-w-[44ch] text-[13.5px]">
-            Every tab is the complete integration for that framework. The diff file is the same object in all six.
+            Pass a patch as <code>data</code>, or use <code>diffFile</code> when you already have a parsed model.
           </p>
         </div>
 
         <div className="lp-card mt-8 overflow-hidden">
-          <div className="flex flex-wrap items-center gap-1 border-b border-solid border-[var(--line-soft)] px-2 py-2">
+          <div
+            className="flex flex-wrap items-center gap-1 border-b border-solid border-[var(--line-soft)] px-3 py-2"
+            role="group"
+            aria-label="Choose a renderer"
+          >
             {runtimes.map((runtime) => (
               <button
                 key={runtime.key}
                 type="button"
-                onClick={() => setActive(runtime.key)}
-                className={`rounded-md px-2.5 py-1 font-mono text-[11.5px] transition-colors ${
+                aria-pressed={active === runtime.key}
+                onClick={() => {
+                  setActive(runtime.key);
+                  setShowEditor(false);
+                }}
+                className={`rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
                   active === runtime.key
                     ? "bg-[var(--accent-soft)] text-[var(--accent)]"
-                    : "text-[var(--ink-faint)] hover:text-[var(--ink)]"
+                    : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
                 }`}
               >
                 {runtime.label}
               </button>
             ))}
-
-            <code className="ml-auto hidden shrink-0 font-mono text-[11px] text-[var(--ink-faint)] sm:block">
-              {current.pkg}
-            </code>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_210px]">
-            <CodeBlock code={snippets[active]} lang={current.lang} />
-
-            <aside className="border-t border-solid border-[var(--line-soft)] px-4 py-4 lg:border-l lg:border-t-0">
-              <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--ink-faint)]">runtime</div>
-              <p className="mt-2 text-[13px] font-medium text-[var(--ink)]">{current.label}</p>
-              <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--ink-soft)]">{current.note}</p>
-
-              <div className="mt-4 border-t border-solid border-[var(--line-soft)] pt-3">
-                <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--ink-faint)]">
-                  what it does
-                </div>
-                <p className="mt-2 text-[12.5px] leading-relaxed text-[var(--ink-soft)]">{current.reading}</p>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-solid border-[var(--line-soft)] bg-[var(--canvas-soft)] px-4 py-2 text-[13px]">
+            <code className="min-w-0 break-words">{command}</code>
+            <CopyButton value={command} key={active}>
+              {({ copied, copy }) => (
+                <button
+                  type="button"
+                  onClick={copy}
+                  className="inline-flex items-center gap-1.5 rounded border border-solid border-[var(--line)] px-2.5 py-1.5 text-[12px] font-medium"
+                >
+                  {copied ? <IconCheck size={14} aria-hidden="true" /> : <IconCopy size={14} aria-hidden="true" />}
+                  {copied ? "Copied" : "Copy command"}
+                </button>
+              )}
+            </CopyButton>
+          </div>
+          <CodeBlock code={snippets[active]} lang={current.lang} />
+          {editable && (
+            <div className="border-t border-solid border-[var(--line-soft)]">
+              <div className="px-4 py-3">
+                <button
+                  type="button"
+                  className="text-sm font-semibold text-[var(--accent)] hover:underline"
+                  aria-expanded={showEditor}
+                  onClick={() => setShowEditor(!showEditor)}
+                >
+                  {showEditor ? "Hide editable example" : "Open editable example"}
+                </button>
               </div>
-            </aside>
-          </div>
+              {showEditor && <EditableExample runtime={active} />}
+            </div>
+          )}
         </div>
       </div>
     </section>

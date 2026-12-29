@@ -1,22 +1,12 @@
 import { SandpackCodeEditor, SandpackLayout, SandpackProvider } from "@codesandbox/sandpack-react";
 import { generateDiffFile } from "@git-diff-view/file";
-import {
-  Box,
-  Container,
-  Title,
-  Text,
-  Code,
-  Space,
-  useMantineColorScheme,
-  Accordion,
-  Group,
-  Badge,
-} from "@mantine/core";
-import { IconMessageCircle, IconSelect, IconCode } from "@tabler/icons-react";
+import { Box, Text, Code, useMantineColorScheme, Accordion } from "@mantine/core";
+import { IconSelect, IconCode } from "@tabler/icons-react";
 import { useMemo } from "react";
 
 import { DiffViewWithMultiSelect } from "../../components/DiffViewWithMultiSelect";
 import { temp1, temp2 } from "../../components/MainContent/MainContentDiffExampleData";
+import { WorkbenchPage, WorkbenchPanel } from "../../components/Workbench";
 
 const _diffFile = generateDiffFile("temp1.tsx", temp1, "temp2.tsx", temp2, "tsx", "tsx");
 
@@ -105,40 +95,21 @@ export const MultiSelectView = () => {
   }, []);
 
   return (
-    <Box className="min-h-screen">
-      <Container size="xl" py="xl">
-        {/* Header */}
-        <Box className="mb-8 text-center">
-          <Group justify="center" gap="xs" mb="md">
-            <Badge
-              size="lg"
-              variant="gradient"
-              gradient={{ from: "orange", to: "yellow", deg: 90 }}
-              leftSection={<IconSelect size={16} />}
-            >
-              New Feature
-            </Badge>
-          </Group>
-
-          <Title
-            order={1}
-            className="mb-4 bg-gradient-to-r from-orange-600 to-yellow-600 bg-clip-text text-4xl font-bold text-transparent md:text-5xl dark:from-orange-400 dark:to-yellow-400"
-          >
-            Multi-Line Selection
-          </Title>
-
-          <Text size="lg" c="dimmed" className="mx-auto max-w-2xl">
-            Select multiple lines by dragging on line numbers to add comments, just like GitHub PR reviews. Perfect for
-            code review workflows.
-          </Text>
-        </Box>
-
-        <Space h="xl" />
-
-        {/* How to use */}
-        <Accordion variant="separated" mb="xl">
+    <WorkbenchPage
+      category="Examples"
+      title="Line comments"
+      description="Select a range of line numbers and attach a comment to the change."
+    >
+      <WorkbenchPanel title="Files changed" icon={<IconSelect size={18} aria-hidden="true" />}>
+        <p className="border-b border-[var(--line-soft)] px-4 py-2 text-sm text-[var(--ink-soft)]">
+          Drag across the line numbers, then use the plus button to write a review note.
+        </p>
+        <DiffViewWithMultiSelect diffFile={diffFile} height={600} />
+      </WorkbenchPanel>
+      <WorkbenchPanel title="How it works" icon={<IconCode size={17} aria-hidden="true" />}>
+        <Accordion variant="default">
           <Accordion.Item value="usage">
-            <Accordion.Control icon={<IconCode size={20} />}>
+            <Accordion.Control>
               <Text fw={500}>How to Use</Text>
             </Accordion.Control>
             <Accordion.Panel>
@@ -157,7 +128,7 @@ export const MultiSelectView = () => {
           </Accordion.Item>
 
           <Accordion.Item value="features">
-            <Accordion.Control icon={<IconMessageCircle size={20} />}>
+            <Accordion.Control>
               <Text fw={500}>Features</Text>
             </Accordion.Control>
             <Accordion.Panel>
@@ -202,31 +173,7 @@ export const MultiSelectView = () => {
             </Accordion.Panel>
           </Accordion.Item>
         </Accordion>
-
-        {/* Live Demo */}
-        <Box
-          className="overflow-hidden rounded-xl border-2 border-solid"
-          style={{
-            borderColor: colorScheme === "light" ? "var(--mantine-color-gray-2)" : "var(--mantine-color-dark-4)",
-            backgroundColor: colorScheme === "light" ? "white" : "var(--mantine-color-dark-7)",
-          }}
-          p="md"
-        >
-          <Group mb="md">
-            <IconSelect size={20} />
-            <Title order={4}>Live Demo</Title>
-            <Badge variant="light" color="blue">
-              Try it!
-            </Badge>
-          </Group>
-
-          <Text size="sm" c="dimmed" mb="md">
-            Click and drag on the line numbers (left column) to select multiple lines, then add a comment.
-          </Text>
-
-          <DiffViewWithMultiSelect diffFile={diffFile} height={600} />
-        </Box>
-      </Container>
-    </Box>
+      </WorkbenchPanel>
+    </WorkbenchPage>
   );
 };

@@ -1,13 +1,4 @@
-import { IconBraces, IconColumns, IconTextWrap } from "@tabler/icons-react";
-
-export const installCmd = "npm install @git-diff-view/react";
-
-export const goto = (type: string) => {
-  const url = new URL(window.location.href);
-  url.searchParams.set("type", type);
-  window.history.pushState({}, "", url.toString());
-  window.dispatchEvent(new PopStateEvent("popstate"));
-};
+import { IconCode, IconFileDiff, IconMessageCircle } from "@tabler/icons-react";
 
 export const formatNumber = (num: number): string => {
   if (num >= 1000000) return (num / 1000000).toFixed(1) + "M";
@@ -20,20 +11,20 @@ export const frameWorkNames = ["React", "Vue", "Solid", "Svelte", "Lynx", "Ink"]
 export const demoCards = [
   {
     key: "git-playground",
-    icon: IconColumns,
-    title: "Git playground",
-    description: "Paste git diff output and preview it instantly, then tune every option.",
+    icon: IconCode,
+    title: "Render a Git patch",
+    description: "Paste the output of git diff to see how your own patch renders.",
   },
   {
     key: "file-playground",
-    icon: IconTextWrap,
-    title: "File playground",
-    description: "Compare two file contents side by side without touching git.",
+    icon: IconFileDiff,
+    title: "Compare two files",
+    description: "Paste the before and after versions. No Git repository needed.",
   },
   {
     key: "multiselect",
-    icon: IconBraces,
-    title: "Multi-select",
-    description: "Drag across line numbers to select a range and leave a comment on it.",
+    icon: IconMessageCircle,
+    title: "Review a range of lines",
+    description: "Select a range in the gutter and attach a review comment.",
   },
 ];

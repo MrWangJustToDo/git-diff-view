@@ -1,45 +1,58 @@
+import { IconArrowUpRight } from "@tabler/icons-react";
 import { useState } from "react";
 
 import { ApiAndFaq } from "./ApiAndFaq";
 import { DemoSection } from "./DemoSection";
 import { Hero } from "./Hero";
+import { demoCards } from "./mainContentData";
 import { PerfSection } from "./PerfSection";
-import { QuickStartSection } from "./QuickStartSection";
 import { StatBand } from "./RepoStats";
 import { RuntimeTabs } from "./RuntimeTabs";
-import { Statement } from "./Statement";
 
 import type { DiffFile } from "@git-diff-view/react";
 
-/**
- * Landing page, read as a rhythm rather than a list of sections:
- *
- *   dense   hero — copy plus the real component
- *           stat band — hard numbers on hairlines
- *   sparse  statement — one sentence, the largest padding on the page
- *   dense   playground — the full component with every switch
- *   medium  runtimes — six tabs of real integration code
- *   medium  performance — measured in the visitor's browser on click
- *   dense   API table and FAQ — hairline grids, read after the demo convinces
- *   medium  quick start
- *
- * There used to be a row of four micro-demo cards between the statement and the playground. They
- * were cut because each one demoed a capability the playground already exposes as a toggle (mode,
- * wrap, highlighter, comment widgets) — the same feature shown twice, once small and once real.
- */
+import "./landing.css";
+
+const ExampleLinks = () => (
+  <section
+    id="examples"
+    aria-labelledby="examples-title"
+    className="lp-anchor border-b border-solid border-[var(--line-soft)]"
+  >
+    <div className="mx-auto w-full max-w-[1440px] px-5 py-8 md:px-10 md:py-10">
+      <h2 id="examples-title" className="lp-eyebrow mb-3">
+        Use your own changes
+      </h2>
+      <div className="lp-card grid divide-y divide-solid divide-[var(--line-soft)]">
+        {demoCards.map(({ key, icon: Icon, title, description }) => (
+          <a key={key} className="lp-example-link" href={`?type=${key}`}>
+            <span className="lp-tile" aria-hidden="true">
+              <Icon size={17} />
+            </span>
+            <span>
+              <strong className="mb-0.5 block text-[14px] font-semibold">{title}</strong>
+              <span className="block text-[13px] leading-relaxed text-[var(--ink-soft)]">{description}</span>
+            </span>
+            <IconArrowUpRight size={16} className="mt-0.5 text-[var(--accent)]" aria-hidden="true" />
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
 export const MainContent = () => {
   const [diffFile, setDiffFile] = useState<DiffFile>();
 
   return (
-    <div className="lp-page lp-page-wrap min-h-screen">
+    <div className="lp-page lp-landing min-h-screen">
       <Hero />
-      <StatBand />
-      <Statement />
       <DemoSection diffFile={diffFile} onUpdate={setDiffFile} />
+      <ExampleLinks />
       <RuntimeTabs />
       <PerfSection />
       <ApiAndFaq />
-      <QuickStartSection />
+      <StatBand />
 
       <footer className="lp-page border-t border-solid border-[var(--line-soft)]">
         <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 px-6 py-6 md:px-10">

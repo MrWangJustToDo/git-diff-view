@@ -1,23 +1,11 @@
 import { SandpackCodeEditor, SandpackLayout, SandpackProvider } from "@codesandbox/sandpack-react";
 import { DiffFile } from "@git-diff-view/react";
-import {
-  Box,
-  Button,
-  Code,
-  LoadingOverlay,
-  Container,
-  Title,
-  Text,
-  Badge,
-  Group,
-  Space,
-  Accordion,
-  useMantineColorScheme,
-} from "@mantine/core";
-import { IconCpu, IconCode, IconMessageCircle, IconPlayerPlay } from "@tabler/icons-react";
+import { Box, Button, Code, LoadingOverlay, Text, Accordion, useMantineColorScheme } from "@mantine/core";
+import { IconCpu, IconCode } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 
 import { DiffViewWithScrollBar } from "../../components/DiffViewWithScrollBar";
+import { WorkbenchPage, WorkbenchPanel } from "../../components/Workbench";
 
 import { patch, newFileContent } from "./data";
 
@@ -47,6 +35,7 @@ interface MessageData {
 function WorkerDiffView() {
   const idRef = useRef(0);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string>();
   const [diffFile, setDiffFile] = useState<DiffFile>();
 
   useEffect(() => {
@@ -65,10 +54,12 @@ function WorkerDiffView() {
     };
     diffFileWorker.addEventListener("message", cb);
     return () => diffFileWorker.removeEventListener("message", cb);
+    return () => diffFileWorker.removeEventListener("message", cb);
   }, []);
 
   const startLoading = () => {
     idRef.current += 1;
+    setError(undefined);
     setLoading(true);
     diffFileWorker.postMessage({
       id: idRef.current,
@@ -135,6 +126,7 @@ export const WorkerExample = () => {
   const idRef = useRef(0);
 
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string>();
 
   const [diffFile, setDiffFile] = useState<DiffFile>();
 
@@ -147,17 +139,19 @@ export const WorkerExample = () => {
           const diffFile = DiffFile.createInstance(event.data.data || {}, event.data.bundle);
           setDiffFile(diffFile);
         } else if (event.data.error) {
-          void 0;
+          setError(event.data.error);
         }
         setLoading(false);
       }
     };
 
     diffFileWorker.addEventListener("message", cb);
+    return () => diffFileWorker.removeEventListener("message", cb);
   }, []);
 
   const startLoading = () => {
     idRef.current += 1;
+    setError(undefined);
     setLoading(true);
     const data = {
       id: idRef.current,
@@ -174,40 +168,40 @@ export const WorkerExample = () => {
   };
 
   return (
-    <Box className="min-h-screen">
-      <Container size="xl" py="xl">
-        {/* Header */}
-        <Box className="mb-8 text-center">
-          <Group justify="center" gap="xs" mb="md">
-            <Badge
-              size="lg"
-              variant="gradient"
-              gradient={{ from: "orange", to: "red", deg: 90 }}
-              leftSection={<IconCpu size={16} />}
-            >
-              Performance
-            </Badge>
-          </Group>
-
-          <Title
-            order={1}
-            className="mb-4 bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-4xl font-bold text-transparent md:text-5xl dark:from-orange-400 dark:to-red-400"
-          >
-            Worker Example
-          </Title>
-
-          <Text size="lg" c="dimmed" className="mx-auto max-w-2xl">
-            Offload large diff parsing to a Web Worker with <Code>worker</Code> / <Code>node server</Code>, keeping the
-            UI thread responsive. Perfect for handling massive diffs.
-          </Text>
-        </Box>
-
-        <Space h="xl" />
-
-        {/* How to use */}
-        <Accordion variant="separated" mb="xl">
+    <WorkbenchPage
+      category="Examples"
+      title="Web Worker"
+      description="Build and highlight a diff off the main thread, then render the serialized result on the page."
+    >
+      <WorkbenchPanel
+        title="Worker preview"
+        icon={<IconCpu size={18} aria-hidden="true" />}
+        actions={
+          <Button loading={loading} onClick={startLoading} size="compact-sm">
+            Run worker
+          </Button>
+        }
+      >
+        <div className="relative min-h-40" aria-busy={loading}>
+          {diffFile ? (
+            <div className="max-h-[70vh] overflow-auto">
+              <DiffViewWithScrollBar diffFile={diffFile} diffViewHighlight />
+            </div>
+          ) : (
+            <p className="p-5 text-sm text-[var(--ink-soft)]">Run the worker to render the lockfile diff here.</p>
+          )}
+          {error && (
+            <p role="alert" className="border-t border-[var(--line)] p-4 text-sm text-[var(--change-remove)]">
+              {error}
+            </p>
+          )}
+          {loading && <LoadingOverlay visible zIndex={1} overlayProps={{ radius: "sm", blur: 2 }} />}
+        </div>
+      </WorkbenchPanel>
+      <WorkbenchPanel title="How it works" icon={<IconCode size={17} aria-hidden="true" />}>
+        <Accordion variant="default">
           <Accordion.Item value="usage">
-            <Accordion.Control icon={<IconCode size={20} />}>
+            <Accordion.Control>
               <Text fw={500}>Main Thread Code</Text>
             </Accordion.Control>
             <Accordion.Panel>
@@ -226,7 +220,7 @@ export const WorkerExample = () => {
           </Accordion.Item>
 
           <Accordion.Item value="worker">
-            <Accordion.Control icon={<IconCpu size={20} />}>
+            <Accordion.Control>
               <Text fw={500}>Worker File</Text>
             </Accordion.Control>
             <Accordion.Panel>
@@ -245,7 +239,7 @@ export const WorkerExample = () => {
           </Accordion.Item>
 
           <Accordion.Item value="features">
-            <Accordion.Control icon={<IconMessageCircle size={20} />}>
+            <Accordion.Control>
               <Text fw={500}>Features</Text>
             </Accordion.Control>
             <Accordion.Panel>
@@ -263,8 +257,8 @@ export const WorkerExample = () => {
                 </li>
                 <li>
                   <Text>
-                    <strong>Syntax highlighting:</strong> Highlighting can also run in the worker for zero main-thread
-                    cost
+                    <strong>Syntax highlighting:</strong> Highlighting can also run in the worker before the bundle
+                    reaches the UI
                   </Text>
                 </li>
                 <li>
@@ -274,56 +268,14 @@ export const WorkerExample = () => {
                 </li>
                 <li>
                   <Text>
-                    <strong>Large diffs:</strong> Handles files with thousands of changed lines without janking
+                    <strong>Large diffs:</strong> Move diff preparation off the UI thread for large files
                   </Text>
                 </li>
               </Box>
             </Accordion.Panel>
           </Accordion.Item>
         </Accordion>
-
-        {/* Live Demo */}
-        <Box
-          className="overflow-hidden rounded-xl border-2 border-solid"
-          style={{
-            borderColor: colorScheme === "light" ? "var(--mantine-color-gray-2)" : "var(--mantine-color-dark-4)",
-            backgroundColor: colorScheme === "light" ? "white" : "var(--mantine-color-dark-7)",
-          }}
-          p="md"
-        >
-          <Group mb="md">
-            <IconPlayerPlay size={20} />
-            <Title order={4}>Live Demo</Title>
-            <Badge variant="light" color="orange">
-              Try it!
-            </Badge>
-          </Group>
-
-          <Text size="sm" c="dimmed" mb="md">
-            Click the button below to load a large diff file using a Web Worker. The UI stays responsive during parsing.
-          </Text>
-
-          <Box className="mb-4">
-            <Button loading={loading} onClick={startLoading} color="orange">
-              Start loading
-            </Button>
-          </Box>
-
-          <Box
-            className="relative min-h-40 overflow-hidden rounded-lg border border-solid"
-            style={{
-              borderColor: colorScheme === "light" ? "#e9ecef" : "var(--mantine-color-dark-5)",
-            }}
-          >
-            {diffFile && (
-              <Box className="max-h-[calc(100vh-150px)] overflow-auto">
-                <DiffViewWithScrollBar diffFile={diffFile} diffViewHighlight />
-              </Box>
-            )}
-            {loading && <LoadingOverlay visible={loading} zIndex={1000} overlayProps={{ radius: "sm", blur: 2 }} />}
-          </Box>
-        </Box>
-      </Container>
-    </Box>
+      </WorkbenchPanel>
+    </WorkbenchPage>
   );
 };

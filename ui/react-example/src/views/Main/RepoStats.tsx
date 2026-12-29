@@ -42,8 +42,7 @@ export const StatBand = () => {
     { label: "GitHub stars", value: stats.loading || !stats.stars ? "—" : formatNumber(stats.stars) },
     { label: "Downloads / month", value: stats.loading || !stats.downloads ? "—" : formatNumber(stats.downloads) },
     { label: "Frameworks", value: "6" },
-    { label: "Diff modes", value: "2" },
-    { label: "Core, gzip", value: "~14 kB" },
+    { label: "Diff layouts", value: "2" },
   ];
 
   return (
@@ -57,7 +56,7 @@ export const StatBand = () => {
          * the first keeps the text off the line, `pr-4` breathes before the next one, and the outer
          * edges stay flush with the container to line up with the sections above and below.
          */}
-        <div className="grid grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-2 lg:grid-cols-4">
           {items.map((item, i) => (
             <div
               key={item.label}

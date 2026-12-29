@@ -31,7 +31,7 @@ const apiRows: ApiRow[] = [
   {
     prop: "diffViewMode",
     type: "DiffModeEnum",
-    default: "Unified",
+    default: "SplitGitHub",
     note: "Split or unified. Switching is a re-render, not a new parse.",
   },
   {
@@ -43,8 +43,8 @@ const apiRows: ApiRow[] = [
   {
     prop: "diffViewHighlight",
     type: "boolean",
-    default: "true",
-    note: "Turn syntax highlighting off to skip the highlighter entirely.",
+    default: "false",
+    note: "Enable syntax highlighting with the bundled engine or a registered highlighter.",
   },
   {
     prop: "diffViewTheme",
@@ -72,7 +72,7 @@ const faqItems: FaqItem[] = [
   {
     question: "Does switching split ⇄ unified re-parse the file?",
     answer:
-      "No. Parsing, diffing and row construction happen once, when you call initRaw. Mode, wrap, theme and font size are render-time decisions on the already-built model, which is why a 5,000-line file switches modes instantly.",
+      "You can build a DiffFile and reuse it while changing the layout. With the same diff instance, switching layouts does not require a new parse of the patch.",
   },
   {
     question: "How do I highlight a language the bundled engine does not know?",
@@ -87,7 +87,7 @@ const faqItems: FaqItem[] = [
   {
     question: "How does this scale to very large diffs?",
     answer:
-      "Row construction is linear and happens once. The view itself is virtualised by the browser's own table layout and scroll, so a several-thousand-line file paints without you splitting it into pages. Press the button in the performance section above to time it on your machine.",
+      "The cost depends on the number of rows, highlighting, and the render settings. Use range mode to focus on a subset, or run the performance example above to measure parsing and row construction in your browser.",
   },
 ];
 
@@ -157,7 +157,14 @@ export const ApiAndFaq = () => {
             </ul>
 
             <p className="mt-3 text-[12px] leading-relaxed text-[var(--ink-faint)]">
-              {apiRows.length} props shown — the rest are on the reference page.
+              Read the{" "}
+              <a
+                className="text-[var(--accent)] underline underline-offset-4"
+                href="https://github.com/MrWangJustToDo/git-diff-view#component-props"
+              >
+                full component API
+              </a>{" "}
+              for more options.
             </p>
           </div>
 

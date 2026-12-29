@@ -29,7 +29,13 @@ const Flag = ({
   disabled?: boolean;
   onClick: () => void;
 }) => (
-  <button type="button" disabled={disabled} onClick={onClick} className={`flag ${on ? "flag-on" : "flag-off"}`}>
+  <button
+    type="button"
+    disabled={disabled}
+    aria-pressed={on}
+    onClick={onClick}
+    className={`flag ${on ? "flag-on" : "flag-off"}`}
+  >
     <span className="w-3 shrink-0 text-center opacity-60">{on ? "+" : "−"}</span>
     <span>{flag}</span>
   </button>

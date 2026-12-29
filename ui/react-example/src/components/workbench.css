@@ -1,0 +1,89 @@
+.workbench-page {
+  padding-block: clamp(1.75rem, 4.5vw, 3.5rem) 4rem;
+  color: var(--ink);
+}
+
+.workbench-page-header {
+  margin-bottom: 1.65rem;
+  padding-bottom: 1.35rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.workbench-page-header > span {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.workbench-page-header h1 {
+  margin: 0.3rem 0 0.4rem;
+  font-size: clamp(1.85rem, 4.5vw, 2.8rem);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+
+.workbench-page-header p {
+  max-width: 65ch;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.workbench-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 1rem;
+}
+
+.workbench-flow > * {
+  min-width: 0;
+}
+
+.workbench-panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.workbench-panel-header {
+  display: flex;
+  min-height: 48px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.55rem 0.9rem;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--canvas-soft);
+}
+
+.workbench-panel-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.workbench-panel-header svg {
+  color: var(--ink-soft);
+}
+
+.workbench-surface {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.workbench-embed {
+  display: block;
+  height: min(75dvh, 850px);
+  min-height: 320px;
+  width: 100%;
+}
