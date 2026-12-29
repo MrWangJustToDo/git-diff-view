@@ -815,6 +815,8 @@ export class DiffFile {
   buildSplitDiffLines() {
     if (this.#hasBuildSplit) return;
     this.#clearLineNumberIndex();
+    // Copy any bundled index only once, so building does not mutate a shared bundle.
+    let hunkLines: Record<string, DiffHunkItem> | undefined;
     let oldFileLineNumber = 1;
     let newFileLineNumber = 1;
     let prevIsHidden = true;
@@ -951,10 +953,7 @@ export class DiffFile {
             };
             hideStart = Infinity;
           }
-          this.#splitHunksLines = {
-            ...this.#splitHunksLines,
-            [len]: prevHunkLine,
-          };
+          (hunkLines ??= { ...this.#splitHunksLines })[len] = prevHunkLine;
         }
       }
     }
@@ -984,12 +983,11 @@ export class DiffFile {
         _oldLength: 0,
         _newLength: 0,
       };
-      this.#splitHunksLines = {
-        ...this.#splitHunksLines,
-        [this.#splitRightLines.length]: lastHunk,
-      };
+      (hunkLines ??= { ...this.#splitHunksLines })[this.#splitRightLines.length] = lastHunk;
       hideStart = Infinity;
     }
+
+    this.#splitHunksLines = hunkLines ?? this.#splitHunksLines;
 
     this.splitLineLength = this.#splitRightLines.length;
 
@@ -1001,6 +999,8 @@ export class DiffFile {
   buildUnifiedDiffLines() {
     if (this.#hasBuildUnified) return;
     this.#clearLineNumberIndex();
+    // Copy any bundled index only once, so building does not mutate a shared bundle.
+    let hunkLines: Record<string, DiffHunkItem> | undefined;
     let oldFileLineNumber = 1;
     let newFileLineNumber = 1;
     let prevIsHidden = true;
@@ -1129,10 +1129,7 @@ export class DiffFile {
             };
             hideStart = Infinity;
           }
-          this.#unifiedHunksLines = {
-            ...this.#unifiedHunksLines,
-            [len]: prevHunkLine,
-          };
+          (hunkLines ??= { ...this.#unifiedHunksLines })[len] = prevHunkLine;
         }
       }
     }
@@ -1162,12 +1159,11 @@ export class DiffFile {
         _oldLength: 0,
         _newLength: 0,
       };
-      this.#unifiedHunksLines = {
-        ...this.#unifiedHunksLines,
-        [this.#unifiedLines.length]: lastHunk,
-      };
+      (hunkLines ??= { ...this.#unifiedHunksLines })[this.#unifiedLines.length] = lastHunk;
       hideStart = Infinity;
     }
+
+    this.#unifiedHunksLines = hunkLines ?? this.#unifiedHunksLines;
 
     this.unifiedLineLength = this.#unifiedLines.length;
 
