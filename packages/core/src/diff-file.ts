@@ -2,8 +2,10 @@
 import { SplitSide } from "./diff-file-utils";
 import { getFile, File } from "./file";
 import { DiffLine, DiffLineType, parseInstance, getDiffRange, getLang } from "./parse";
+import { PatchFile, composePatchFiles, installPatchContent, shouldHighlightPatch, skipPatchGap } from "./patch-file";
 
 import type { IRawDiff } from "./parse";
+import type { PatchFileInfo, PatchFiles } from "./patch-file";
 import type { DiffHighlighter, DiffHighlighterLang } from "@git-diff-view/lowlight";
 
 export let composeLen = 40;
@@ -58,6 +60,17 @@ type HunkLineInfo = {
 };
 
 type DiffFileHighlighter = Omit<DiffHighlighter, "getHighlighterEngine">;
+
+interface PatchBundleState {
+  patchFiles?: { old: PatchFileInfo; new: PatchFileInfo };
+}
+
+interface FullBundleState extends PatchBundleState {
+  oldFileResult?: File | null;
+  newFileResult?: File | null;
+  diffLines?: DiffLineItem[];
+  diffListResults?: IRawDiff[];
+}
 
 export interface DiffLineItem extends DiffLine {
   index: number;
@@ -119,6 +132,8 @@ export class DiffFile {
   #oldFilePlaceholderLines?: Record<string, boolean>;
 
   #newFilePlaceholderLines?: Record<string, boolean>;
+
+  #patchFiles?: PatchFiles;
 
   #splitLeftLines: SplitLineItem[] = [];
 
@@ -356,6 +371,35 @@ export class DiffFile {
     );
   }
 
+  #composeSparsePatch() {
+    const patchFiles = composePatchFiles(
+      this.diffLineLength,
+      { lines: this.#oldFileDiffLines, fileName: this._oldFileName, lang: this._oldFileLang },
+      { lines: this.#newFileDiffLines, fileName: this._newFileName, lang: this._newFileLang }
+    );
+    if (patchFiles === undefined) return false;
+    if (patchFiles === null) {
+      if (__DEV__) {
+        console.warn(
+          "[@git-diff-view/core] The composed `oldFileContent` and `newFileContent` are identical. This might indicate an invalid `diff` string."
+        );
+      }
+      return true;
+    }
+
+    const { old, new: next } = patchFiles;
+    this.#patchFiles = patchFiles;
+    this.#oldFileLines = old.rawLines;
+    this.#newFileLines = next.rawLines;
+    this.#oldFilePlainLines = old.plainLines;
+    this.#newFilePlainLines = next.plainLines;
+    this.#composeByDiff = true;
+    this.fileLineLength = old.length;
+    installPatchContent(this, "_oldFileContent", () => this.getOldFileContent() ?? "");
+    installPatchContent(this, "_newFileContent", () => this.getNewFileContent() ?? "");
+    return true;
+  }
+
   #composeFile() {
     if (this._oldFileContent && this._newFileContent) return;
 
@@ -365,6 +409,7 @@ export class DiffFile {
 
     // all of the file content not exist, try to use diff result to compose
     if (!this._oldFileContent && !this._newFileContent) {
+      if (this.#composeSparsePatch()) return;
       let newLineNumber = 1;
       let oldLineNumber = 1;
       let oldFileContent = "";
@@ -692,7 +737,17 @@ export class DiffFile {
     }
   }
 
-  #composeSyntax({ registerHighlighter }: { registerHighlighter?: Omit<DiffHighlighter, "getHighlighterEngine"> }) {
+  #composeSyntax({ registerHighlighter }: { registerHighlighter?: DiffFileHighlighter }) {
+    if (this.#patchFiles) {
+      if (!shouldHighlightPatch(this.fileLineLength, registerHighlighter)) {
+        this.#oldFileSyntaxLines ??= {};
+        this.#newFileSyntaxLines ??= {};
+        return;
+      }
+      this.#oldFileResult ??= this.#patchFiles.old.createSyntaxFile();
+      this.#newFileResult ??= this.#patchFiles.new.createSyntaxFile();
+    }
+
     this.#oldFileResult?.doSyntax({ registerHighlighter, theme: this.#theme });
 
     this.#oldFileSyntaxLines = this.#oldFileResult?.syntaxFile;
@@ -729,11 +784,11 @@ export class DiffFile {
   }
 
   #getOldRawLine(lineNumber: number) {
-    return this.#oldFileLines?.[lineNumber];
+    return this.#patchFiles?.old.rawLine(lineNumber) ?? this.#oldFileLines?.[lineNumber];
   }
 
   #getNewRawLine(lineNumber: number) {
-    return this.#newFileLines?.[lineNumber];
+    return this.#patchFiles?.new.rawLine(lineNumber) ?? this.#newFileLines?.[lineNumber];
   }
 
   #getOldSyntaxLine(lineNumber: number) {
@@ -793,9 +848,10 @@ export class DiffFile {
         ? registerHighlighter.name === this.#highlighterName && registerHighlighter.type === this.#highlighterType
         : true)
     ) {
-      this.#newFileSyntaxLines = this.#newFileResult?.syntaxFile;
-
-      this.#oldFileSyntaxLines = this.#oldFileResult?.syntaxFile;
+      if (!this.#patchFiles) {
+        this.#newFileSyntaxLines = this.#newFileResult?.syntaxFile;
+        this.#oldFileSyntaxLines = this.#oldFileResult?.syntaxFile;
+      }
 
       return;
     }
@@ -821,10 +877,17 @@ export class DiffFile {
     let newFileLineNumber = 1;
     let prevIsHidden = true;
     let hideStart = Infinity;
-    const maxOldFileLineNumber = this.#oldFileResult?.maxLineNumber || 0;
-    const maxNewFileLineNumber = this.#newFileResult?.maxLineNumber || 0;
+    const maxOldFileLineNumber = this.#patchFiles?.old.length ?? this.#oldFileResult?.maxLineNumber ?? 0;
+    const maxNewFileLineNumber = this.#patchFiles?.new.length ?? this.#newFileResult?.maxLineNumber ?? 0;
 
-    if (__DEV__ && !this.#oldFileResult && !this.#newFileResult && this.#composeByMerge && !this.#composeByFullMerge) {
+    if (
+      __DEV__ &&
+      !this.#patchFiles &&
+      !this.#oldFileResult &&
+      !this.#newFileResult &&
+      this.#composeByMerge &&
+      !this.#composeByFullMerge
+    ) {
       console.error(
         "[@git-diff-view/core] `buildSplitDiffLines` requires the file content, which is missing on this merged instance. Use `_getFullBundle` and `_mergeFullBundle` instead of `getBundle` and `mergeBundle`."
       );
@@ -844,13 +907,24 @@ export class DiffFile {
       // `newFileLineNumber` must stay put. Advancing it here is what shifted every row after a `-U0`
       // hunk (issue #77) — with zero context there is no new-side diff line to pair the deletion with.
       if (oldDiffLine && !newDiffLine && oldDiffLine.newLineNumber && oldDiffLine.newLineNumber > newFileLineNumber) {
-        newFileLineNumber++;
+        newFileLineNumber = this.#patchFiles
+          ? Math.min(oldDiffLine.newLineNumber, this.#patchFiles.new.nextLine(newFileLineNumber))
+          : newFileLineNumber + 1;
         continue;
       }
 
       // The mirrored case: an addition has no line number on the old side.
       if (newDiffLine && !oldDiffLine && newDiffLine.oldLineNumber && newDiffLine.oldLineNumber > oldFileLineNumber) {
-        oldFileLineNumber++;
+        oldFileLineNumber = this.#patchFiles
+          ? Math.min(newDiffLine.oldLineNumber, this.#patchFiles.old.nextLine(oldFileLineNumber))
+          : oldFileLineNumber + 1;
+        continue;
+      }
+
+      if (isHidden && this.#patchFiles) {
+        const next = skipPatchGap(this.#patchFiles, oldFileLineNumber, newFileLineNumber);
+        if (!next) break;
+        [oldFileLineNumber, newFileLineNumber] = next;
         continue;
       }
 
@@ -1005,10 +1079,17 @@ export class DiffFile {
     let newFileLineNumber = 1;
     let prevIsHidden = true;
     let hideStart = Infinity;
-    const maxOldFileLineNumber = this.#oldFileResult?.maxLineNumber || 0;
-    const maxNewFileLineNumber = this.#newFileResult?.maxLineNumber || 0;
+    const maxOldFileLineNumber = this.#patchFiles?.old.length ?? this.#oldFileResult?.maxLineNumber ?? 0;
+    const maxNewFileLineNumber = this.#patchFiles?.new.length ?? this.#newFileResult?.maxLineNumber ?? 0;
 
-    if (__DEV__ && !this.#oldFileResult && !this.#newFileResult && this.#composeByMerge && !this.#composeByFullMerge) {
+    if (
+      __DEV__ &&
+      !this.#patchFiles &&
+      !this.#oldFileResult &&
+      !this.#newFileResult &&
+      this.#composeByMerge &&
+      !this.#composeByFullMerge
+    ) {
       console.error(
         "[@git-diff-view/core] `buildUnifiedDiffLines` requires the file content, which is missing on this merged instance. Use `_getFullBundle` and `_mergeFullBundle` instead of `getBundle` and `mergeBundle`."
       );
@@ -1028,13 +1109,24 @@ export class DiffFile {
       // `newFileLineNumber` must stay put. Advancing it here is what shifted every row after a `-U0`
       // hunk (issue #77) — with zero context there is no new-side diff line to pair the deletion with.
       if (oldDiffLine && !newDiffLine && oldDiffLine.newLineNumber && oldDiffLine.newLineNumber > newFileLineNumber) {
-        newFileLineNumber++;
+        newFileLineNumber = this.#patchFiles
+          ? Math.min(oldDiffLine.newLineNumber, this.#patchFiles.new.nextLine(newFileLineNumber))
+          : newFileLineNumber + 1;
         continue;
       }
 
       // The mirrored case: an addition has no line number on the old side.
       if (newDiffLine && !oldDiffLine && newDiffLine.oldLineNumber && newDiffLine.oldLineNumber > oldFileLineNumber) {
-        oldFileLineNumber++;
+        oldFileLineNumber = this.#patchFiles
+          ? Math.min(newDiffLine.oldLineNumber, this.#patchFiles.old.nextLine(oldFileLineNumber))
+          : oldFileLineNumber + 1;
+        continue;
+      }
+
+      if (isHidden && this.#patchFiles) {
+        const next = skipPatchGap(this.#patchFiles, oldFileLineNumber, newFileLineNumber);
+        if (!next) break;
+        [oldFileLineNumber, newFileLineNumber] = next;
         continue;
       }
 
@@ -1576,15 +1668,15 @@ export class DiffFile {
   };
 
   getOldFileContent = () => {
-    return this.#oldFileResult?.raw;
+    return this.#patchFiles?.old.content() ?? this.#oldFileResult?.raw;
   };
 
   getNewFileContent = () => {
-    return this.#newFileResult?.raw;
+    return this.#patchFiles?.new.content() ?? this.#newFileResult?.raw;
   };
 
   getOldPlainLine = (lineNumber: number) => {
-    return this.#oldFilePlainLines?.[lineNumber];
+    return this.#patchFiles?.old.plainLine(lineNumber) ?? this.#oldFilePlainLines?.[lineNumber];
   };
 
   getOldSyntaxLine = (lineNumber: number) => {
@@ -1592,7 +1684,7 @@ export class DiffFile {
   };
 
   getNewPlainLine = (lineNumber: number) => {
-    return this.#newFilePlainLines?.[lineNumber];
+    return this.#patchFiles?.new.plainLine(lineNumber) ?? this.#newFilePlainLines?.[lineNumber];
   };
 
   getNewSyntaxLine = (lineNumber: number) => {
@@ -1630,22 +1722,26 @@ export class DiffFile {
 
   getExpandEnabled = () => !this.#composeByDiff && !this.#composeByRange;
 
-  getBundle = () => {
+  getBundle = () => this.#getBundle(false);
+
+  #getBundle(compact: boolean) {
+    const oldPatch = compact ? undefined : this.#patchFiles?.old.denseBundle();
+    const newPatch = compact ? undefined : this.#patchFiles?.new.denseBundle();
     // common
     const hasInitRaw = this.#hasInitRaw;
     const hasInitSyntax = this.#hasInitSyntax;
     const hasBuildSplit = this.#hasBuildSplit;
     const hasBuildUnified = this.#hasBuildUnified;
-    const oldFileLines = this.#oldFileLines;
+    const oldFileLines = oldPatch?.rawLines ?? this.#oldFileLines;
     const oldFileDiffLines = this.#oldFileDiffLines;
-    const oldFilePlainLines = this.#oldFilePlainLines;
+    const oldFilePlainLines = oldPatch?.plainLines ?? this.#oldFilePlainLines;
     const oldFileSyntaxLines = this.#oldFileSyntaxLines;
-    const oldFilePlaceholderLines = this.#oldFilePlaceholderLines;
-    const newFileLines = this.#newFileLines;
+    const oldFilePlaceholderLines = oldPatch?.placeholderLines ?? this.#oldFilePlaceholderLines;
+    const newFileLines = newPatch?.rawLines ?? this.#newFileLines;
     const newFileDiffLines = this.#newFileDiffLines;
-    const newFilePlainLines = this.#newFilePlainLines;
+    const newFilePlainLines = newPatch?.plainLines ?? this.#newFilePlainLines;
     const newFileSyntaxLines = this.#newFileSyntaxLines;
-    const newFilePlaceholderLines = this.#newFilePlaceholderLines;
+    const newFilePlaceholderLines = newPatch?.placeholderLines ?? this.#newFilePlaceholderLines;
     const splitLineLength = this.splitLineLength;
     const unifiedLineLength = this.unifiedLineLength;
     const fileLineLength = this.fileLineLength;
@@ -1711,9 +1807,67 @@ export class DiffFile {
 
       isFullMerge: false,
     };
-  };
+  }
 
-  mergeBundle = (data: ReturnType<DiffFile["getBundle"]>, notifyUpdate = true) => {
+  mergeBundle = (data: ReturnType<DiffFile["getBundle"]> & PatchBundleState, notifyUpdate = true) => {
+    const previousPatchFiles = this.#patchFiles;
+    if (data.patchFiles) {
+      this.#patchFiles = {
+        old: new PatchFile(
+          data.patchFiles.old,
+          data.fileLineLength,
+          data.oldFileLines || {},
+          data.oldFilePlainLines || {}
+        ),
+        new: new PatchFile(
+          data.patchFiles.new,
+          data.fileLineLength,
+          data.newFileLines || {},
+          data.newFilePlainLines || {}
+        ),
+      };
+      this.diffLineLength = data.fileLineLength - 1;
+      this.#oldFileResult = undefined;
+      this.#newFileResult = undefined;
+      this.#diffLines = undefined;
+      this.#diffListResults = undefined;
+      this.#composeByFullMerge = false;
+    } else if (previousPatchFiles) {
+      this.#patchFiles = undefined;
+      // A source instance can reapply its own legacy snapshot before building.
+      // Restore its File bounds, but never replace incoming raw/plain/placeholder data.
+      if (
+        !data.isFullMerge &&
+        data.composeByDiff &&
+        data.oldFileLines &&
+        data.oldFilePlainLines &&
+        data.newFileLines &&
+        data.newFilePlainLines &&
+        previousPatchFiles.old.matchesLegacy(
+          data.fileLineLength,
+          data.oldFileDiffLines,
+          data.oldFileLines,
+          data.oldFilePlaceholderLines
+        ) &&
+        previousPatchFiles.new.matchesLegacy(
+          data.fileLineLength,
+          data.newFileDiffLines,
+          data.newFileLines,
+          data.newFilePlaceholderLines
+        )
+      ) {
+        this.#oldFileResult = previousPatchFiles.old.hydrateLegacy(
+          data.oldFileLines,
+          data.oldFilePlainLines,
+          this.#oldFileResult ?? undefined
+        );
+        this.#newFileResult = previousPatchFiles.new.hydrateLegacy(
+          data.newFileLines,
+          data.newFilePlainLines,
+          this.#newFileResult ?? undefined
+        );
+      }
+    }
     this.#hasInitRaw = data.hasInitRaw;
     this.#hasInitSyntax = data.hasInitSyntax;
     this.#hasBuildSplit = data.hasBuildSplit;
@@ -1880,8 +2034,11 @@ export class DiffFile {
     this.#clonedInstance.delete(instance);
   };
 
-  _getFullBundle = () => {
-    const bundle = this.getBundle();
+  _getFullBundle = (): ReturnType<DiffFile["getBundle"]> & FullBundleState => {
+    const bundle = this.#patchFiles ? this.#getBundle(true) : this.getBundle();
+    const patchState = this.#patchFiles
+      ? { patchFiles: { old: this.#patchFiles.old.info, new: this.#patchFiles.new.info } }
+      : {};
     const oldFileResult = this.#oldFileResult;
     const newFileResult = this.#newFileResult;
     const diffLines = this.#diffLines;
@@ -1889,6 +2046,7 @@ export class DiffFile {
 
     return {
       ...bundle,
+      ...patchState,
       oldFileResult,
       newFileResult,
       diffLines,
@@ -1899,11 +2057,15 @@ export class DiffFile {
   };
 
   _mergeFullBundle = (data: ReturnType<DiffFile["_getFullBundle"]>, notifyUpdate = true) => {
-    this.mergeBundle(data, notifyUpdate);
+    this.mergeBundle(data, !data.patchFiles && notifyUpdate);
     try {
-      this.#oldFileResult = data.oldFileResult ? File.createInstance(data.oldFileResult) : null;
+      this.#oldFileResult = data.oldFileResult
+        ? (this.#patchFiles?.old.createSyntaxFile(data.oldFileResult) ?? File.createInstance(data.oldFileResult))
+        : null;
 
-      this.#newFileResult = data.newFileResult ? File.createInstance(data.newFileResult) : null;
+      this.#newFileResult = data.newFileResult
+        ? (this.#patchFiles?.new.createSyntaxFile(data.newFileResult) ?? File.createInstance(data.newFileResult))
+        : null;
 
       this.#diffLines = data.diffLines;
 
@@ -1913,6 +2075,7 @@ export class DiffFile {
     } catch {
       void 0;
     }
+    if (data.patchFiles && notifyUpdate) this.notifyAll();
   };
 
   _getAllListener = () => {
@@ -1930,6 +2093,7 @@ export class DiffFile {
     this._destroy();
     this.#oldFileResult = undefined;
     this.#newFileResult = undefined;
+    this.#patchFiles = undefined;
     this.#diffLines = undefined;
     this.#diffListResults = undefined;
     this.#newFileDiffLines = undefined;

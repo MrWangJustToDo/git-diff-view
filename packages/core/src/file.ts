@@ -33,6 +33,14 @@ type SyntaxLineWithTemplate = SyntaxLine & {
   template?: string;
 };
 
+interface PreparedFileSource {
+  raw: string;
+  getRawLine?: (lineNumber: number) => string | undefined;
+}
+
+const isPreparedFileSource = (raw: string | PreparedFileSource): raw is PreparedFileSource =>
+  raw !== null && typeof raw === "object";
+
 const idSet = new Set<string>();
 
 export class File {
@@ -62,44 +70,26 @@ export class File {
 
   maxLineNumber: number = 0;
 
+  raw: string;
+
+  #getRawLine?: PreparedFileSource["getRawLine"];
+
   static createInstance(data: File) {
-    const file = new File(data?.raw, data?.lang, data?.fileName);
-
-    file.ast = data?.ast;
-
-    file.theme = data?.theme;
-
-    file.rawFile = data?.rawFile || {};
-
-    file.plainFile = data?.plainFile || {};
-
-    file.hasDoRaw = data?.hasDoRaw;
-
-    file.rawLength = data?.rawLength;
-
-    file.syntaxFile = data?.syntaxFile || {};
-
-    file.hasDoSyntax = data?.hasDoSyntax;
-
-    file.syntaxLength = data?.syntaxLength;
-
-    file.highlighterName = data?.highlighterName;
-
-    file.highlighterType = data?.highlighterType;
-
-    file.maxLineNumber = data?.maxLineNumber;
-
-    return file;
+    return restoreFile(new File(data?.raw, data?.lang, data?.fileName), data);
   }
 
   constructor(row: string, lang: DiffHighlighterLang, fileName?: string);
   constructor(row: string, lang: string, fileName?: string);
+  /** @internal */
+  constructor(source: PreparedFileSource, lang: string, fileName?: string);
   constructor(
-    public raw: string,
+    raw: string | PreparedFileSource,
     readonly lang: DiffHighlighterLang | string,
     readonly fileName?: string
   ) {
-    this.raw = processTransformForFile(raw);
+    const prepared = isPreparedFileSource(raw);
+    this.raw = prepared ? raw.raw : processTransformForFile(raw);
+    if (prepared) this.#getRawLine = raw.getRawLine;
 
     Object.defineProperty(this, "__v_skip", { value: true });
 
@@ -229,14 +219,15 @@ export class File {
         console.warn("[@git-diff-view/core] The `rawLength` does not match the `syntaxLength`.");
       }
       Object.values(this.syntaxFile).forEach(({ value, lineNumber }) => {
-        if (value !== this.rawFile[lineNumber]) {
+        const rawLine = this.#getRawLine ? this.#getRawLine(lineNumber) : this.rawFile[lineNumber];
+        if (value !== rawLine) {
           console.warn(
             "[@git-diff-view/core] Content mismatch detected at line " +
               lineNumber +
               ": " +
               value +
               " !== " +
-              this.rawFile[lineNumber] +
+              rawLine +
               "."
           );
         }
@@ -244,6 +235,27 @@ export class File {
     }
   }
 }
+
+const restoreFile = (file: File, data: File) => {
+  file.ast = data?.ast;
+  file.theme = data?.theme;
+  file.rawFile = data?.rawFile || {};
+  file.plainFile = data?.plainFile || {};
+  file.hasDoRaw = data?.hasDoRaw;
+  file.rawLength = data?.rawLength;
+  file.syntaxFile = data?.syntaxFile || {};
+  file.hasDoSyntax = data?.hasDoSyntax;
+  file.syntaxLength = data?.syntaxLength;
+  file.highlighterName = data?.highlighterName;
+  file.highlighterType = data?.highlighterType;
+  file.maxLineNumber = data?.maxLineNumber;
+  return file;
+};
+
+export const createPreparedFile = (source: PreparedFileSource, lang: string, fileName: string, state?: File) => {
+  const file = new File(source, lang, fileName);
+  return state ? restoreFile(file, state) : file;
+};
 
 // TODO add highlight engine key to cache key
 export function getFile(

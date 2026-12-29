@@ -1,5 +1,5 @@
 export * from "./parse";
-export * from "./file";
+export { File, getFile, _cacheMap, disableCache } from "./file";
 export * from "./diff-file";
 export * from "./escape-html";
 export * from "./diff-file-utils";
