@@ -7,7 +7,7 @@ import {
   removeAllSelection,
   syncScroll,
 } from "@git-diff-view/utils";
-import { createEffect, createMemo, createRenderEffect, createSignal, onCleanup, For } from "solid-js";
+import { createEffect, createMemo, createRenderEffect, createSignal, onCleanup, For, Show } from "solid-js";
 import { isServer } from "solid-js/web";
 
 import { useFontSize, useIsMounted, useTextWidth } from "../hooks";
@@ -89,12 +89,14 @@ const DiffSplitViewTable = (props: {
         <For each={props.lines}>
           {(item) => (
             <>
-              <DiffSplitHunkLine
-                index={item.index}
-                side={props.side}
-                lineNumber={item.lineNumber}
-                diffFile={props.diffFile}
-              />
+              <Show when={props.diffFile.getSplitHunkLine(item.index)}>
+                <DiffSplitHunkLine
+                  index={item.index}
+                  side={props.side}
+                  lineNumber={item.lineNumber}
+                  diffFile={props.diffFile}
+                />
+              </Show>
               <DiffSplitContentLine
                 index={item.index}
                 side={props.side}

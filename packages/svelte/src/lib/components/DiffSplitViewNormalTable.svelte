@@ -83,12 +83,14 @@
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<tbody class="diff-table-body leading-[1.6]" onmousedown={onMouseDown}>
 		{#each props.lines as item}
-			<DiffSplitHunkLine
-				index={item.index}
-				side={props.side}
-				lineNumber={item.lineNumber}
-				diffFile={props.diffFile}
-			/>
+			{#if props.diffFile.getSplitHunkLine(item.index)}
+				<DiffSplitHunkLine
+					index={item.index}
+					side={props.side}
+					lineNumber={item.lineNumber}
+					diffFile={props.diffFile}
+				/>
+			{/if}
 			<DiffSplitContentLine
 				index={item.index}
 				side={props.side}

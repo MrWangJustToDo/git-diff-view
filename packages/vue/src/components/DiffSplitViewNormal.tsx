@@ -92,12 +92,14 @@ const DiffSplitViewTable = defineComponent(
           <tbody class="diff-table-body leading-[1.6]" onMousedown={onMouseDown}>
             {props.lines.map((item) => (
               <Fragment key={item.index}>
-                <DiffSplitHunkLine
-                  index={item.index}
-                  side={props.side}
-                  lineNumber={item.lineNumber}
-                  diffFile={props.diffFile}
-                />
+                {props.diffFile.getSplitHunkLine(item.index) && (
+                  <DiffSplitHunkLine
+                    index={item.index}
+                    side={props.side}
+                    lineNumber={item.lineNumber}
+                    diffFile={props.diffFile}
+                  />
+                )}
                 <DiffSplitContentLine
                   index={item.index}
                   side={props.side}
