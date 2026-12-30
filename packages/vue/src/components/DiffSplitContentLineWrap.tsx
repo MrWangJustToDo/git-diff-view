@@ -79,7 +79,11 @@ export const DiffSplitContentLine = defineComponent(
       const newLineNumberBG = getLineNumberBG(newLineIsAdded, false, hasDiff.value);
 
       return (
-        <tr data-line={props.lineNumber} data-state={hasDiff.value ? "diff" : "plain"} class="diff-line">
+        <tr
+          data-line={props.lineNumber}
+          data-state={hasDiff.value ? "diff" : "plain"}
+          class="diff-line diff-split-wrap-line"
+        >
           {hasOldLine ? (
             <>
               <td
@@ -90,17 +94,6 @@ export const DiffSplitContentLine = defineComponent(
                 }}
                 data-side={SplitSide[SplitSide.old]}
               >
-                {hasDiff.value && enableAddWidget?.value && (
-                  <DiffSplitAddWidget
-                    index={props.index}
-                    lineNumber={oldLine.value.lineNumber ?? -1}
-                    side={SplitSide.old}
-                    diffFile={props.diffFile}
-                    onWidgetClick={onAddWidgetClick}
-                    className="absolute left-[100%] z-[1] translate-x-[-50%]"
-                    onOpenAddWidget={onOpenAddWidget}
-                  />
-                )}
                 <span data-line-num={oldLine.value.lineNumber} style={{ opacity: hasChange.value ? undefined : 0.5 }}>
                   {oldLine.value.lineNumber}
                 </span>
@@ -153,17 +146,6 @@ export const DiffSplitContentLine = defineComponent(
                 }}
                 data-side={SplitSide[SplitSide.new]}
               >
-                {hasDiff.value && enableAddWidget?.value && (
-                  <DiffSplitAddWidget
-                    index={props.index}
-                    lineNumber={newLine.value.lineNumber ?? -1}
-                    side={SplitSide.new}
-                    diffFile={props.diffFile}
-                    onWidgetClick={onAddWidgetClick}
-                    className="absolute left-[100%] z-[1] translate-x-[-50%]"
-                    onOpenAddWidget={onOpenAddWidget}
-                  />
-                )}
                 <span data-line-num={newLine.value.lineNumber} style={{ opacity: hasChange.value ? undefined : 0.5 }}>
                   {newLine.value.lineNumber}
                 </span>

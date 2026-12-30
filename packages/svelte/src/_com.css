@@ -126,6 +126,18 @@ td {
 	transform: translateX(50%) scale(1.1) !important;
 }
 
+/* The content cell owns the button; the adjacent line number reveals it too. */
+.diff-split-wrap-line
+	> .diff-line-old-num:hover
+	+ .diff-line-old-content
+	> .diff-add-widget-wrapper,
+.diff-split-wrap-line
+	> .diff-line-new-num:hover
+	+ .diff-line-new-content
+	> .diff-add-widget-wrapper {
+	visibility: visible;
+}
+
 .diff-widget-tooltip {
 	position: relative;
 }

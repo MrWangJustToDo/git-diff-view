@@ -16,28 +16,22 @@
 	let props: Props = $props();
 </script>
 
-<div
+<button
 	data-add-widget={SplitSide[props.side]}
-	class={'diff-add-widget-wrapper invisible select-none transition-transform hover:scale-110 group-hover:visible' +
+	class={'diff-add-widget-wrapper diff-add-widget invisible flex cursor-pointer select-none items-center justify-center rounded-md text-[1.2em] transition-transform hover:scale-110 group-hover:visible' +
 		(props.className ? ' ' + props.className : '')}
 	style={`
 		width: calc(var(${diffFontSizeName}) * 1.4);
 		height: calc(var(${diffFontSizeName}) * 1.4);
 		top: calc(var(${diffFontSizeName}) * 0.1);
+		color: var(${addWidgetColorName});
+		background-color: var(${addWidgetBGName});
 	`}
+	onmousedown={(e) => {
+		e.stopPropagation();
+		props.onOpenAddWidget(props.lineNumber, props.side);
+		props.onWidgetClick?.(props.lineNumber, props.side);
+	}}
 >
-	<button
-		class="diff-add-widget z-[1] flex h-full w-full origin-center cursor-pointer items-center justify-center rounded-md text-[1.2em]"
-		style={`
-			color: var(${addWidgetColorName});
-			background-color: var(${addWidgetBGName});
-    `}
-		onmousedown={(e) => {
-			e.stopPropagation();
-			props.onOpenAddWidget(props.lineNumber, props.side);
-			props.onWidgetClick?.(props.lineNumber, props.side);
-		}}
-	>
-		+
-	</button>
-</div>
+	+
+</button>

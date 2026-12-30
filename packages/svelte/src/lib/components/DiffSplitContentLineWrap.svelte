@@ -95,7 +95,7 @@
 </script>
 
 {#if !hasHidden}
-	<tr data-line={props.lineNumber} data-state={hasDiff ? 'diff' : 'plain'} class="diff-line">
+	<tr data-line={props.lineNumber} data-state={hasDiff ? 'diff' : 'plain'} class="diff-line diff-split-wrap-line">
 		{#if oldLine?.lineNumber}
 			<td
 				class="diff-line-old-num group relative w-[1%] min-w-[40px] select-none pl-[10px] pr-[10px] text-right align-top"
@@ -105,17 +105,6 @@
 				`}
 				data-side={SplitSide[SplitSide.old]}
 			>
-				{#if hasDiff && enableAddWidget}
-					<DiffSplitAddWidget
-						index={props.index}
-						lineNumber={oldLine?.lineNumber || 0}
-						side={SplitSide.old}
-						diffFile={props.diffFile}
-						onWidgetClick={onAddWidgetClick}
-						className="absolute left-[100%] z-[1] translate-x-[-50%]"
-						{onOpenAddWidget}
-					/>
-				{/if}
 				<span
 					data-line-num={oldLine?.lineNumber}
 					style={`opacity: ${hasChange ? undefined : 0.5} `}
@@ -169,17 +158,6 @@
 				`}
 				data-side={SplitSide[SplitSide.new]}
 			>
-				{#if hasDiff && enableAddWidget}
-					<DiffSplitAddWidget
-						index={props.index}
-						lineNumber={newLine?.lineNumber || 0}
-						side={SplitSide.new}
-						diffFile={props.diffFile}
-						onWidgetClick={onAddWidgetClick}
-						className="absolute left-[100%] z-[1] translate-x-[-50%]"
-						{onOpenAddWidget}
-					/>
-				{/if}
 				<span
 					data-line-num={newLine?.lineNumber}
 					style={` opacity: ${hasChange ? undefined : 0.5} `}

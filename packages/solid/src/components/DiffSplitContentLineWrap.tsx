@@ -80,7 +80,7 @@ export const DiffSplitContentLine = (props: { index: number; diffFile: DiffFile;
 
   return (
     <Show when={!hasHidden()}>
-      <tr data-line={props.lineNumber} data-state={hasDiff() ? "diff" : "plain"} class="diff-line">
+      <tr data-line={props.lineNumber} data-state={hasDiff() ? "diff" : "plain"} class="diff-line diff-split-wrap-line">
         {oldLine()?.lineNumber ? (
           <>
             <td
@@ -91,17 +91,6 @@ export const DiffSplitContentLine = (props: { index: number; diffFile: DiffFile;
               }}
               data-side={SplitSide[SplitSide.old]}
             >
-              {hasDiff() && enableAddWidget() && (
-                <DiffSplitAddWidget
-                  index={props.index}
-                  lineNumber={oldLine()?.lineNumber || 0}
-                  side={SplitSide.old}
-                  diffFile={props.diffFile}
-                  onWidgetClick={onAddWidgetClick}
-                  class="absolute left-[100%] z-[1] translate-x-[-50%]"
-                  onOpenAddWidget={onOpenAddWidget}
-                />
-              )}
               <span data-line-num={oldLine()?.lineNumber} style={{ opacity: hasChange() ? undefined : 0.5 }}>
                 {oldLine()?.lineNumber}
               </span>
@@ -154,17 +143,6 @@ export const DiffSplitContentLine = (props: { index: number; diffFile: DiffFile;
               }}
               data-side={SplitSide[SplitSide.new]}
             >
-              {hasDiff() && enableAddWidget() && (
-                <DiffSplitAddWidget
-                  index={props.index}
-                  lineNumber={newLine()?.lineNumber || 0}
-                  side={SplitSide.new}
-                  diffFile={props.diffFile}
-                  onWidgetClick={onAddWidgetClick}
-                  class="absolute left-[100%] z-[1] translate-x-[-50%]"
-                  onOpenAddWidget={onOpenAddWidget}
-                />
-              )}
               <span data-line-num={newLine()?.lineNumber} style={{ opacity: hasChange() ? undefined : 0.5 }}>
                 {newLine()?.lineNumber}
               </span>

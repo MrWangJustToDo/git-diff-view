@@ -70,7 +70,7 @@ const InternalDiffSplitLine = ({
   const newLineNumberBG = getLineNumberBG(newLineIsAdded, false, hasDiff);
 
   return (
-    <tr data-line={lineNumber} data-state={hasDiff ? "diff" : "plain"} className="diff-line">
+    <tr data-line={lineNumber} data-state={hasDiff ? "diff" : "plain"} className="diff-line diff-split-wrap-line">
       {hasOldLine ? (
         <>
           <td
@@ -81,17 +81,6 @@ const InternalDiffSplitLine = ({
               color: `var(${hasDiff ? plainLineNumberColorName : expandLineNumberColorName})`,
             }}
           >
-            {hasDiff && enableAddWidget && (
-              <DiffSplitAddWidget
-                index={index}
-                lineNumber={oldLine.lineNumber ?? -1}
-                side={SplitSide.old}
-                diffFile={diffFile}
-                onWidgetClick={(...props) => onAddWidgetClick.current?.(...props)}
-                className="absolute left-[100%] z-[1] translate-x-[-50%]"
-                onOpenAddWidget={(lineNumber, side) => setWidget({ lineNumber: lineNumber, side: side })}
-              />
-            )}
             <span data-line-num={oldLine.lineNumber} style={{ opacity: hasChange ? undefined : 0.5 }}>
               {oldLine.lineNumber}
             </span>
@@ -145,17 +134,6 @@ const InternalDiffSplitLine = ({
               borderLeftStyle: "solid",
             }}
           >
-            {hasDiff && enableAddWidget && (
-              <DiffSplitAddWidget
-                index={index}
-                lineNumber={newLine.lineNumber ?? -1}
-                side={SplitSide.new}
-                diffFile={diffFile}
-                onWidgetClick={(...props) => onAddWidgetClick.current?.(...props)}
-                className="absolute left-[100%] z-[1] translate-x-[-50%]"
-                onOpenAddWidget={(lineNumber, side) => setWidget({ lineNumber: lineNumber, side: side })}
-              />
-            )}
             <span data-line-num={newLine.lineNumber} style={{ opacity: hasChange ? undefined : 0.5 }}>
               {newLine.lineNumber}
             </span>
