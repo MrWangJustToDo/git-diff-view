@@ -129,12 +129,8 @@
 							onOpenAddWidget={props.onOpenAddWidget}
 						/>
 					{/if}
-					<div class="flex">
-						<span data-line-old-num={props.lineNumber} class="inline-block w-[50%]">
-							{props.lineNumber}
-						</span>
-						<span class="w-[8px] shrink-0"></span>
-						<span class="inline-block w-[50%]"></span>
+					<div class="diff-unified-line-numbers">
+						<span data-line-old-num={props.lineNumber}>{props.lineNumber}</span>
 					</div>
 				</td>
 				<td
@@ -188,12 +184,8 @@
 							onOpenAddWidget={props.onOpenAddWidget}
 						/>
 					{/if}
-					<div class="flex">
-						<span class="inline-block w-[50%]"></span>
-						<span class="w-[8px] shrink-0"></span>
-						<span data-line-new-num={props.lineNumber} class="inline-block w-[50%]">
-							{props.lineNumber}
-						</span>
+					<div class="diff-unified-line-numbers">
+						<span data-line-new-num={props.lineNumber}>{props.lineNumber}</span>
 					</div>
 				</td>
 				<td
@@ -272,14 +264,9 @@
 						onWidgetClick={onAddWidgetClick}
 					/>
 				{/if}
-				<div class="flex opacity-[0.5]">
-					<span data-line-old-num={unifiedItem?.oldLineNumber || 0} class="inline-block w-[50%]">
-						{unifiedItem?.oldLineNumber || 0}
-					</span>
-					<span class="w-[8px] shrink-0"></span>
-					<span data-line-new-num={unifiedItem?.newLineNumber || 0} class="inline-block w-[50%]">
-						{unifiedItem?.newLineNumber || 0}
-					</span>
+				<div class="diff-unified-line-numbers opacity-[0.5]">
+					<span data-line-old-num={unifiedItem?.oldLineNumber || 0}>{unifiedItem?.oldLineNumber || 0}</span>
+					<span data-line-new-num={unifiedItem?.newLineNumber || 0}>{unifiedItem?.newLineNumber || 0}</span>
 				</div>
 			</td>
 			<td

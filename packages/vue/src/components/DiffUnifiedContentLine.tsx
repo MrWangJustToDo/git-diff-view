@@ -69,12 +69,8 @@ const DiffUnifiedOldLine = ({
             onOpenAddWidget={onOpenAddWidget}
           />
         )}
-        <div class="flex">
-          <span data-line-old-num={lineNumber} class="inline-block w-[50%]">
-            {lineNumber}
-          </span>
-          <span class="w-[8px] shrink-0" />
-          <span class="inline-block w-[50%]" />
+        <div class="diff-unified-line-numbers">
+          <span data-line-old-num={lineNumber}>{lineNumber}</span>
         </div>
       </td>
       <td class="diff-line-content pr-[10px] align-top" style={{ backgroundColor: `var(${delContentBGName})` }}>
@@ -141,12 +137,8 @@ const DiffUnifiedNewLine = ({
             onOpenAddWidget={onOpenAddWidget}
           />
         )}
-        <div class="flex">
-          <span class="inline-block w-[50%]" />
-          <span class="w-[8px] shrink-0" />
-          <span data-line-new-num={lineNumber} class="inline-block w-[50%]">
-            {lineNumber}
-          </span>
+        <div class="diff-unified-line-numbers">
+          <span data-line-new-num={lineNumber}>{lineNumber}</span>
         </div>
       </td>
       <td class="diff-line-content pr-[10px] align-top" style={{ backgroundColor: `var(${addContentBGName})` }}>
@@ -283,14 +275,9 @@ export const DiffUnifiedContentLine = defineComponent(
                   onWidgetClick={onAddWidgetClick}
                 />
               )}
-              <div class="flex opacity-[0.5]">
-                <span data-line-old-num={unifiedItem.value.oldLineNumber} class="inline-block w-[50%]">
-                  {unifiedItem.value.oldLineNumber}
-                </span>
-                <span class="w-[8px] shrink-0" />
-                <span data-line-new-num={unifiedItem.value.newLineNumber} class="inline-block w-[50%]">
-                  {unifiedItem.value.newLineNumber}
-                </span>
+              <div class="diff-unified-line-numbers opacity-[0.5]">
+                <span data-line-old-num={unifiedItem.value.oldLineNumber}>{unifiedItem.value.oldLineNumber}</span>
+                <span data-line-new-num={unifiedItem.value.newLineNumber}>{unifiedItem.value.newLineNumber}</span>
               </div>
             </td>
             <td

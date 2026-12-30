@@ -89,6 +89,20 @@ td {
 	text-align: right;
 }
 
+.diff-unified-line-numbers {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	column-gap: 8px;
+}
+
+.diff-unified-line-numbers > [data-line-old-num] {
+	grid-column: 1;
+}
+
+.diff-unified-line-numbers > [data-line-new-num] {
+	grid-column: 2;
+}
+
 .diff-style-root tr {
 	content-visibility: auto;
 }

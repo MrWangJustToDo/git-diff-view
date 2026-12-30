@@ -57,12 +57,8 @@ const DiffUnifiedOldLine = (props: {
             onOpenAddWidget={props.onOpenAddWidget}
           />
         )}
-        <div class="flex">
-          <span data-line-old-num={props.lineNumber} class="inline-block w-[50%]">
-            {props.lineNumber}
-          </span>
-          <span class="w-[8px] shrink-0" />
-          <span class="inline-block w-[50%]" />
+        <div class="diff-unified-line-numbers">
+          <span data-line-old-num={props.lineNumber}>{props.lineNumber}</span>
         </div>
       </td>
       <td class="diff-line-content pr-[10px] align-top" style={{ "background-color": `var(${delContentBGName})` }}>
@@ -116,12 +112,8 @@ const DiffUnifiedNewLine = (props: {
             onOpenAddWidget={props.onOpenAddWidget}
           />
         )}
-        <div class="flex">
-          <span class="inline-block w-[50%]" />
-          <span class="w-[8px] shrink-0" />
-          <span data-line-new-num={props.lineNumber} class="inline-block w-[50%]">
-            {props.lineNumber}
-          </span>
+        <div class="diff-unified-line-numbers">
+          <span data-line-new-num={props.lineNumber}>{props.lineNumber}</span>
         </div>
       </td>
       <td class="diff-line-content pr-[10px] align-top" style={{ "background-color": `var(${addContentBGName})` }}>
@@ -217,14 +209,9 @@ export const DiffUnifiedContentLine = (props: { index: number; diffFile: DiffFil
                   onWidgetClick={onAddWidgetClick}
                 />
               )}
-              <div class="flex opacity-[0.5]">
-                <span data-line-old-num={unifiedItem()?.oldLineNumber || 0} class="inline-block w-[50%]">
-                  {unifiedItem()?.oldLineNumber || 0}
-                </span>
-                <span class="w-[8px] shrink-0" />
-                <span data-line-new-num={unifiedItem()?.newLineNumber || 0} class="inline-block w-[50%]">
-                  {unifiedItem()?.newLineNumber || 0}
-                </span>
+              <div class="diff-unified-line-numbers opacity-[0.5]">
+                <span data-line-old-num={unifiedItem()?.oldLineNumber || 0}>{unifiedItem()?.oldLineNumber || 0}</span>
+                <span data-line-new-num={unifiedItem()?.newLineNumber || 0}>{unifiedItem()?.newLineNumber || 0}</span>
               </div>
             </td>
             <td
