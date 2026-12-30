@@ -642,8 +642,9 @@ export class DiffFile {
         const numInfo = typedI.text.split("@@")?.[1].split(" ").filter(Boolean);
         const oldNumInfo = numInfo?.[0] || "";
         const newNumInfo = numInfo?.[1] || "";
-        const [oldNumStartIndex, oldNumLength] = oldNumInfo.split(",");
-        const [newNumStartIndex, newNumLength] = newNumInfo.split(",");
+        // a hunk header may omit the length, in which case it is 1 (`@@ -5 +5 @@`)
+        const [oldNumStartIndex, oldNumLength = "1"] = oldNumInfo.split(",");
+        const [newNumStartIndex, newNumLength = "1"] = newNumInfo.split(",");
         typedI.hunkInfo = {
           oldStartIndex: -Number(oldNumStartIndex),
           oldLength: Number(oldNumLength),

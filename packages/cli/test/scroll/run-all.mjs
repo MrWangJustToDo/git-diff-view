@@ -13,9 +13,12 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const testFiles = ["scroll-unit.test.mjs", "codeview-layout.test.mjs", "diffview-layout.test.mjs"].map((file) =>
-  path.join(__dirname, file)
-);
+const testFiles = [
+  "scroll-unit.test.mjs",
+  "codeview-layout.test.mjs",
+  "diffview-layout.test.mjs",
+  "hunk-header-length.test.mjs",
+].map((file) => path.join(__dirname, file));
 
 const child = spawn(process.execPath, ["--test", ...testFiles], {
   stdio: "inherit",
