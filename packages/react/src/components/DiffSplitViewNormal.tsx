@@ -59,7 +59,9 @@ const DiffSplitViewTable = ({
       <tbody className="diff-table-body leading-[1.6]" onMouseDownCapture={onMouseDown}>
         {lines.map((line) => (
           <Fragment key={line.index}>
-            <DiffSplitHunkLine index={line.index} side={side} lineNumber={line.lineNumber} diffFile={diffFile} />
+            {diffFile.getSplitHunkLine(line.index) && (
+              <DiffSplitHunkLine index={line.index} side={side} lineNumber={line.lineNumber} diffFile={diffFile} />
+            )}
             <DiffSplitContentLine
               index={line.index}
               side={side}
