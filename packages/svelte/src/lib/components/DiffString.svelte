@@ -42,9 +42,7 @@
 {#if props.diffLine?.changes?.hasLineChange}
 	{#if props.diffLine?.plainTemplate}
 		<span class="diff-line-content-raw">
-			<span data-template>
-				{@html props.diffLine.plainTemplate}
-			</span>{#if props.diffLine.changes.newLineSymbol === NewLineSymbol.NEWLINE}
+			{@html props.diffLine.plainTemplate}{#if props.diffLine.changes.newLineSymbol === NewLineSymbol.NEWLINE}
 				<span
 					data-no-newline-at-end-of-file-symbol
 					class={props.enableWrap
@@ -63,11 +61,7 @@
 		<span class="diff-line-content-raw">{props.rawLine}</span>
 	{/if}
 {:else if props.plainLine?.template}
-	<span class="diff-line-content-raw">
-		<span data-template>
-			{@html props.plainLine.template}
-		</span>
-	</span>
+	<span class="diff-line-content-raw">{@html props.plainLine.template}</span>
 {:else}
 	<span class="diff-line-content-raw">{props.rawLine}</span>
 {/if}

@@ -45,18 +45,22 @@ const DiffString = (props: {
       when={props.diffLine?.changes?.hasLineChange}
       fallback={
         <Show when={props.plainLine?.template} fallback={<span class="diff-line-content-raw">{props.rawLine}</span>}>
-          <span class="diff-line-content-raw">
-            {/* eslint-disable-next-line solid/no-innerhtml */}
-            <span data-template innerHTML={props.plainLine?.template} />
-          </span>
+          {/* eslint-disable-next-line solid/no-innerhtml */}
+          <span class="diff-line-content-raw" innerHTML={props.plainLine?.template} />
         </Show>
       }
     >
       <Show when={props.diffLine?.plainTemplate} fallback={<span class="diff-line-content-raw">{props.rawLine}</span>}>
-        <span class="diff-line-content-raw">
-          {/* eslint-disable-next-line solid/no-innerhtml */}
-          <span data-template innerHTML={props.diffLine?.plainTemplate} />
-          {getIsNewLineSymbolChanged() === NewLineSymbol.NEWLINE && (
+        <Show
+          when={getIsNewLineSymbolChanged() === NewLineSymbol.NEWLINE}
+          fallback={
+            // eslint-disable-next-line solid/no-innerhtml
+            <span class="diff-line-content-raw" innerHTML={props.diffLine?.plainTemplate} />
+          }
+        >
+          <span class="diff-line-content-raw">
+            {/* eslint-disable-next-line solid/no-innerhtml */}
+            <span innerHTML={props.diffLine?.plainTemplate} />
             <span
               data-no-newline-at-end-of-file-symbol
               class={props.enableWrap ? "block !text-red-500" : "inline-block align-middle !text-red-500"}
@@ -67,8 +71,8 @@ const DiffString = (props: {
             >
               <DiffNoNewLine />
             </span>
-          )}
-        </span>
+          </span>
+        </Show>
       </Show>
     </Show>
   );
@@ -142,10 +146,8 @@ const DiffSyntax = (props: {
               </span>
             }
           >
-            <span class="diff-line-syntax-raw">
-              {/* eslint-disable-next-line solid/no-innerhtml */}
-              <span data-template innerHTML={props.syntaxLine?.template} />
-            </span>
+            {/* eslint-disable-next-line solid/no-innerhtml */}
+            <span class="diff-line-syntax-raw" innerHTML={props.syntaxLine?.template} />
           </Show>
         }
       >
@@ -168,10 +170,16 @@ const DiffSyntax = (props: {
             </span>
           }
         >
-          <span class="diff-line-syntax-raw">
-            {/* eslint-disable-next-line solid/no-innerhtml */}
-            <span data-template innerHTML={props.diffLine?.syntaxTemplate} />
-            {getIsNewLineSymbolChanged() === NewLineSymbol.NEWLINE && (
+          <Show
+            when={getIsNewLineSymbolChanged() === NewLineSymbol.NEWLINE}
+            fallback={
+              // eslint-disable-next-line solid/no-innerhtml
+              <span class="diff-line-syntax-raw" innerHTML={props.diffLine?.syntaxTemplate} />
+            }
+          >
+            <span class="diff-line-syntax-raw">
+              {/* eslint-disable-next-line solid/no-innerhtml */}
+              <span innerHTML={props.diffLine?.syntaxTemplate} />
               <span
                 data-no-newline-at-end-of-file-symbol
                 class={props.enableWrap ? "block !text-red-500" : "inline-block align-middle !text-red-500"}
@@ -182,8 +190,8 @@ const DiffSyntax = (props: {
               >
                 <DiffNoNewLine />
               </span>
-            )}
-          </span>
+            </span>
+          </Show>
         </Show>
       </Show>
     </Show>
@@ -209,17 +217,12 @@ export const DiffContent = (props: {
   return (
     <div
       class="diff-line-content-item pl-[2.0em]"
+      data-operator={getIsAdded() ? "+" : getIsDelete() ? "-" : undefined}
       style={{
         "white-space": props.enableWrap ? "pre-wrap" : "pre",
         "word-break": props.enableWrap ? "break-all" : "initial",
       }}
     >
-      <span
-        data-operator={getIsAdded() ? "+" : getIsDelete() ? "-" : undefined}
-        class="diff-line-content-operator ml-[-1.5em] inline-block w-[1.5em] select-none indent-[0.2em]"
-      >
-        {getIsAdded() ? "+" : getIsDelete() ? "-" : " "}
-      </span>
       {props.enableHighlight && props.syntaxLine && !getIsMaxLineLengthToIgnoreSyntax() ? (
         <DiffSyntax
           operator={getIsAdded() ? "add" : getIsDelete() ? "del" : undefined}

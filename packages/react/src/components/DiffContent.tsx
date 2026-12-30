@@ -55,28 +55,28 @@ const DiffString = ({
   const changes = diffLine?.changes;
 
   if (changes?.hasLineChange) {
-    const isNewLineSymbolChanged = changes.newLineSymbol;
-
     if (!diffLine?.plainTemplate && typeof getPlainDiffTemplate === "function") {
       getPlainDiffTemplate({ diffLine: diffLine!, rawLine, operator: operator! });
     }
 
     if (diffLine?.plainTemplate) {
+      if (changes.newLineSymbol !== NewLineSymbol.NEWLINE) {
+        return <span className="diff-line-content-raw" dangerouslySetInnerHTML={{ __html: diffLine.plainTemplate }} />;
+      }
+
       return (
         <span className="diff-line-content-raw">
-          <span data-template dangerouslySetInnerHTML={{ __html: diffLine.plainTemplate }} />
-          {isNewLineSymbolChanged === NewLineSymbol.NEWLINE && (
-            <span
-              data-no-newline-at-end-of-file-symbol
-              className={enableWrap ? "block !text-red-500" : "inline-block align-middle !text-red-500"}
-              style={{
-                width: `var(${diffFontSizeName})`,
-                height: `var(${diffFontSizeName})`,
-              }}
-            >
-              <DiffNoNewLine />
-            </span>
-          )}
+          <span dangerouslySetInnerHTML={{ __html: diffLine.plainTemplate }} />
+          <span
+            data-no-newline-at-end-of-file-symbol
+            className={enableWrap ? "block !text-red-500" : "inline-block align-middle !text-red-500"}
+            style={{
+              width: `var(${diffFontSizeName})`,
+              height: `var(${diffFontSizeName})`,
+            }}
+          >
+            <DiffNoNewLine />
+          </span>
         </span>
       );
     }
@@ -88,11 +88,7 @@ const DiffString = ({
   }
 
   if (plainLine?.template) {
-    return (
-      <span className="diff-line-content-raw">
-        <span data-template dangerouslySetInnerHTML={{ __html: plainLine.template }} />
-      </span>
-    );
+    return <span className="diff-line-content-raw" dangerouslySetInnerHTML={{ __html: plainLine.template }} />;
   }
 
   return <span className="diff-line-content-raw">{rawLine}</span>;
@@ -120,28 +116,28 @@ const DiffSyntax = ({
   const changes = diffLine?.changes;
 
   if (changes?.hasLineChange) {
-    const isNewLineSymbolChanged = changes.newLineSymbol;
-
     if (!diffLine?.syntaxTemplate && typeof getSyntaxDiffTemplate === "function") {
       getSyntaxDiffTemplate({ diffFile, diffLine: diffLine!, syntaxLine, operator: operator! });
     }
 
     if (diffLine?.syntaxTemplate) {
+      if (changes.newLineSymbol !== NewLineSymbol.NEWLINE) {
+        return <span className="diff-line-syntax-raw" dangerouslySetInnerHTML={{ __html: diffLine.syntaxTemplate }} />;
+      }
+
       return (
         <span className="diff-line-syntax-raw">
-          <span data-template dangerouslySetInnerHTML={{ __html: diffLine.syntaxTemplate }} />
-          {isNewLineSymbolChanged === NewLineSymbol.NEWLINE && (
-            <span
-              data-no-newline-at-end-of-file-symbol
-              className={enableWrap ? "block !text-red-500" : "inline-block align-middle !text-red-500"}
-              style={{
-                width: `var(${diffFontSizeName})`,
-                height: `var(${diffFontSizeName})`,
-              }}
-            >
-              <DiffNoNewLine />
-            </span>
-          )}
+          <span dangerouslySetInnerHTML={{ __html: diffLine.syntaxTemplate }} />
+          <span
+            data-no-newline-at-end-of-file-symbol
+            className={enableWrap ? "block !text-red-500" : "inline-block align-middle !text-red-500"}
+            style={{
+              width: `var(${diffFontSizeName})`,
+              height: `var(${diffFontSizeName})`,
+            }}
+          >
+            <DiffNoNewLine />
+          </span>
         </span>
       );
     }
@@ -153,11 +149,7 @@ const DiffSyntax = ({
   }
 
   if (syntaxLine?.template) {
-    return (
-      <span className="diff-line-syntax-raw">
-        <span data-template dangerouslySetInnerHTML={{ __html: syntaxLine.template }} />
-      </span>
-    );
+    return <span className="diff-line-syntax-raw" dangerouslySetInnerHTML={{ __html: syntaxLine.template }} />;
   }
 
   return (
@@ -203,18 +195,12 @@ export const DiffContent = ({
   return (
     <div
       className="diff-line-content-item pl-[2.0em]"
-      // data-val={rawLine}
+      data-operator={isAdded ? "+" : isDelete ? "-" : undefined}
       style={{
         whiteSpace: enableWrap ? "pre-wrap" : "pre",
         wordBreak: enableWrap ? "break-all" : "initial",
       }}
     >
-      <span
-        data-operator={isAdded ? "+" : isDelete ? "-" : undefined}
-        className="diff-line-content-operator ml-[-1.5em] inline-block w-[1.5em] select-none indent-[0.2em]"
-      >
-        {isAdded ? "+" : isDelete ? "-" : " "}
-      </span>
       {enableHighlight && syntaxLine && !isMaxLineLengthToIgnoreSyntax ? (
         <DiffSyntax
           operator={isAdded ? "add" : isDelete ? "del" : undefined}

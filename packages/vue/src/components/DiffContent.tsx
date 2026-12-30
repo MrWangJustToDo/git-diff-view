@@ -27,28 +27,28 @@ const DiffString = ({
   const changes = diffLine?.changes;
 
   if (changes?.hasLineChange) {
-    const isNewLineSymbolChanged = changes.newLineSymbol;
-
     if (!diffLine?.plainTemplate && typeof getPlainDiffTemplate === "function") {
       getPlainDiffTemplate({ diffLine: diffLine!, rawLine, operator: operator! });
     }
 
     if (diffLine?.plainTemplate) {
+      if (changes.newLineSymbol !== NewLineSymbol.NEWLINE) {
+        return <span class="diff-line-content-raw" innerHTML={diffLine.plainTemplate} />;
+      }
+
       return (
         <span class="diff-line-content-raw">
-          <span data-template innerHTML={diffLine.plainTemplate} />
-          {isNewLineSymbolChanged === NewLineSymbol.NEWLINE && (
-            <span
-              data-no-newline-at-end-of-file-symbol
-              class={enableWrap ? "block !text-red-500" : "inline-block align-middle !text-red-500"}
-              style={{
-                width: `var(${diffFontSizeName})`,
-                height: `var(${diffFontSizeName})`,
-              }}
-            >
-              <DiffNoNewLine />
-            </span>
-          )}
+          <span innerHTML={diffLine.plainTemplate} />
+          <span
+            data-no-newline-at-end-of-file-symbol
+            class={enableWrap ? "block !text-red-500" : "inline-block align-middle !text-red-500"}
+            style={{
+              width: `var(${diffFontSizeName})`,
+              height: `var(${diffFontSizeName})`,
+            }}
+          >
+            <DiffNoNewLine />
+          </span>
         </span>
       );
     }
@@ -59,11 +59,7 @@ const DiffString = ({
   }
 
   if (plainLine?.template) {
-    return (
-      <span class="diff-line-content-raw">
-        <span data-template innerHTML={plainLine.template} />
-      </span>
-    );
+    return <span class="diff-line-content-raw" innerHTML={plainLine.template} />;
   }
 
   return <span class="diff-line-content-raw">{rawLine}</span>;
@@ -91,28 +87,28 @@ const DiffSyntax = ({
   const changes = diffLine?.changes;
 
   if (changes?.hasLineChange) {
-    const isNewLineSymbolChanged = changes.newLineSymbol;
-
     if (!diffLine?.syntaxTemplate && typeof getSyntaxDiffTemplate === "function") {
       getSyntaxDiffTemplate({ diffFile, diffLine: diffLine!, syntaxLine, operator: operator! });
     }
 
     if (diffLine?.syntaxTemplate) {
+      if (changes.newLineSymbol !== NewLineSymbol.NEWLINE) {
+        return <span class="diff-line-syntax-raw" innerHTML={diffLine.syntaxTemplate} />;
+      }
+
       return (
         <span class="diff-line-syntax-raw">
-          <span data-template innerHTML={diffLine.syntaxTemplate} />
-          {isNewLineSymbolChanged === NewLineSymbol.NEWLINE && (
-            <span
-              data-no-newline-at-end-of-file-symbol
-              class={enableWrap ? "block !text-red-500" : "inline-block align-middle !text-red-500"}
-              style={{
-                width: `var(${diffFontSizeName})`,
-                height: `var(${diffFontSizeName})`,
-              }}
-            >
-              <DiffNoNewLine />
-            </span>
-          )}
+          <span innerHTML={diffLine.syntaxTemplate} />
+          <span
+            data-no-newline-at-end-of-file-symbol
+            class={enableWrap ? "block !text-red-500" : "inline-block align-middle !text-red-500"}
+            style={{
+              width: `var(${diffFontSizeName})`,
+              height: `var(${diffFontSizeName})`,
+            }}
+          >
+            <DiffNoNewLine />
+          </span>
         </span>
       );
     }
@@ -123,11 +119,7 @@ const DiffSyntax = ({
   }
 
   if (syntaxLine.template) {
-    return (
-      <span class="diff-line-syntax-raw">
-        <span data-template innerHTML={syntaxLine.template} />
-      </span>
-    );
+    return <span class="diff-line-syntax-raw" innerHTML={syntaxLine.template} />;
   }
 
   return (
@@ -173,18 +165,12 @@ export const DiffContent = ({
   return (
     <div
       class="diff-line-content-item pl-[2.0em]"
-      // data-val={rawLine}
+      data-operator={isAdded ? "+" : isDelete ? "-" : undefined}
       style={{
         whiteSpace: enableWrap ? "pre-wrap" : "pre",
         wordBreak: enableWrap ? "break-all" : "initial",
       }}
     >
-      <span
-        data-operator={isAdded ? "+" : isDelete ? "-" : undefined}
-        class="diff-line-content-operator ml-[-1.5em] inline-block w-[1.5em] select-none indent-[0.2em]"
-      >
-        {isAdded ? "+" : isDelete ? "-" : " "}
-      </span>
       {enableHighlight && syntaxLine && !isMaxLineLengthToIgnoreSyntax ? (
         <DiffSyntax
           operator={isAdded ? "add" : isDelete ? "del" : undefined}

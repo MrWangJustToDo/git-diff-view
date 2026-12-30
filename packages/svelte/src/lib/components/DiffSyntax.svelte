@@ -57,9 +57,7 @@
 {:else if props.diffLine?.changes?.hasLineChange}
 	{#if props.diffLine?.syntaxTemplate}
 		<span class="diff-line-syntax-raw">
-			<span data-template>
-				{@html props.diffLine.syntaxTemplate}
-			</span>{#if props.diffLine.changes.newLineSymbol === NewLineSymbol.NEWLINE}
+			{@html props.diffLine.syntaxTemplate}{#if props.diffLine.changes.newLineSymbol === NewLineSymbol.NEWLINE}
 				<span
 					data-no-newline-at-end-of-file-symbol
 					class={props.enableWrap
@@ -89,11 +87,7 @@
 		</span>
 	{/if}
 {:else if props.syntaxLine.template}
-	<span class="diff-line-syntax-raw">
-		<span data-template>
-			{@html props.syntaxLine.template}
-		</span>
-	</span>
+	<span class="diff-line-syntax-raw">{@html props.syntaxLine.template}</span>
 {:else}
 	<span class="diff-line-syntax-raw">
 		{#each props.syntaxLine.nodeList as { node, wrapper }}

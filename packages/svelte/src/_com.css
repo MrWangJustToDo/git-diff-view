@@ -133,6 +133,20 @@ td {
 	background-image: none;
 }
 
+/* Keep the original inline marker slot, including the baseline on blank rows. */
+.diff-line-content-item::before {
+	content: ' ';
+	display: inline-block;
+	margin-left: -1.5em;
+	width: 1.5em;
+	text-indent: 0.2em;
+	user-select: none;
+}
+
+.diff-line-content-item[data-operator]::before {
+	content: attr(data-operator);
+}
+
 .diff-widget-tooltip::after {
 	display: none;
 	box-sizing: border-box;

@@ -26,17 +26,12 @@
 
 <div
 	class="diff-line-content-item pl-[2.0em]"
+	data-operator={isAdded ? '+' : isDelete ? '-' : undefined}
 	style={`
 		white-space: ${props.enableWrap ? 'pre-wrap' : 'pre'};
 		word-break: ${props.enableWrap ? 'break-all' : 'initial'}
 	`}
 >
-	<span
-		data-operator={isAdded ? '+' : isDelete ? '-' : undefined}
-		class="diff-line-content-operator ml-[-1.5em] inline-block w-[1.5em] select-none indent-[0.2em]"
-	>
-		{isAdded ? '+' : isDelete ? '-' : ' '}
-	</span>
 	{#if props.enableHighlight && props.syntaxLine && !isMaxLineLengthToIgnoreSyntax}
 		<DiffSyntax
 			operator={isAdded ? 'add' : isDelete ? 'del' : undefined}
