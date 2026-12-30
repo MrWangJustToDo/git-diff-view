@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "browsermcp": {
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["@browsermcp/mcp@latest"]
+    }
+  }
+}

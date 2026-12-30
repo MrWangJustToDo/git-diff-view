@@ -10,7 +10,6 @@ declare class Cache$1<K, V> extends Map<K, V> {
 	set(key: K, value: V): this;
 }
 declare class File$1 {
-	raw: string;
 	readonly lang: DiffHighlighterLang | string;
 	readonly fileName?: string;
 	ast?: DiffAST;
@@ -28,6 +27,7 @@ declare class File$1 {
 	highlighterName?: DiffHighlighter["name"];
 	highlighterType?: DiffHighlighter["type"];
 	maxLineNumber: number;
+	raw: string;
 	static createInstance(data: File$1): File$1;
 	constructor(row: string, lang: DiffHighlighterLang, fileName?: string);
 	constructor(row: string, lang: string, fileName?: string);
@@ -206,7 +206,7 @@ export declare class DiffFile {
 		theme: "light" | "dark";
 		isFullMerge: boolean;
 	};
-	mergeBundle: (data: ReturnType<DiffFile["getBundle"]>, notifyUpdate?: boolean) => void;
+	mergeBundle: (data: ReturnType<DiffFile["getBundle"]> & PatchBundleState, notifyUpdate?: boolean) => void;
 	/**
 	 *
 	 * @param start start lineNumber
@@ -223,60 +223,7 @@ export declare class DiffFile {
 	_addClonedInstance: (instance: DiffFile) => void;
 	_notifyOthers: (instance: DiffFile) => void;
 	_delClonedInstance: (instance: DiffFile) => void;
-	_getFullBundle: () => {
-		oldFileResult: File$1;
-		newFileResult: File$1;
-		diffLines: DiffLineItem[];
-		diffListResults: IRawDiff[];
-		isFullMerge: boolean;
-		hasInitRaw: boolean;
-		hasInitSyntax: boolean;
-		hasBuildSplit: boolean;
-		hasBuildUnified: boolean;
-		oldFileLines: Record<number, string>;
-		oldFileDiffLines: Record<string, DiffLineItem>;
-		oldFilePlainLines: Record<string | number, {
-			value: string;
-			template?: string;
-		}>;
-		oldFileSyntaxLines: Record<string | number, SyntaxLine & {
-			template?: string;
-		}>;
-		oldFilePlaceholderLines: Record<string, boolean>;
-		newFileLines: Record<number, string>;
-		newFileDiffLines: Record<string, DiffLineItem>;
-		newFilePlainLines: Record<string | number, {
-			value: string;
-			template?: string;
-		}>;
-		newFileSyntaxLines: Record<string | number, SyntaxLine & {
-			template?: string;
-		}>;
-		newFilePlaceholderLines: Record<string, boolean>;
-		splitLineLength: number;
-		unifiedLineLength: number;
-		fileLineLength: number;
-		additionLength: number;
-		deletionLength: number;
-		splitLeftLines: SplitLineItem[];
-		splitRightLines: SplitLineItem[];
-		splitHunkLines: Record<string, DiffHunkItem>;
-		unifiedLines: UnifiedLineItem[];
-		unifiedHunkLines: Record<string, DiffHunkItem>;
-		highlighterName: string;
-		highlighterType: string;
-		composeByDiff: boolean;
-		composeByRange: boolean;
-		hasSomeLineCollapsed: boolean;
-		hasExpandSplitAll: {
-			state: boolean;
-		};
-		hasExpandUnifiedAll: {
-			state: boolean;
-		};
-		version: string;
-		theme: "light" | "dark";
-	};
+	_getFullBundle: () => ReturnType<DiffFile["getBundle"]> & FullBundleState;
 	_mergeFullBundle: (data: ReturnType<DiffFile["_getFullBundle"]>, notifyUpdate?: boolean) => void;
 	_getAllListener: () => Set<(() => void) & {
 		isSyncExternal?: boolean;
@@ -735,6 +682,18 @@ export declare function getLineNumbersFromElement_Unified(el: HTMLElement | null
 	new?: number;
 } | null;
 /**
+ * Resolve which side of the multi selection the clicked line belongs to.
+ *
+ * In unified mode an unchanged line always reports its add widget as `new` side,
+ * so a selection which starts from deleted lines and ends on an unchanged line
+ * would be attached to the wrong side. In that case we fall back to the other side
+ * when it holds the selection and its max line number is the current line itself.
+ *
+ * Both the `onAddWidgetClick` callback and the widget line renderer must use this
+ * helper, otherwise the emitted callback arguments and the rendered widget diverge.
+ */
+export declare function getMatchedMultiSelectLine({ multiResult, lineNumber, side, isUnifiedMode, diffFile, }: MatchMultiSelectLineOptions): MultiSelectMatchedLine | undefined;
+/**
  * Find the number holder element from a target element in split mode
  */
 export declare function getNumberHolderElement_Split(el: HTMLElement | null, inMouseDown?: boolean): HTMLElement | null;
@@ -793,6 +752,12 @@ export interface DiffRange {
 	readonly hasLineChange?: boolean;
 	readonly newLineSymbol?: NewLineSymbol;
 }
+export interface FullBundleState extends PatchBundleState {
+	oldFileResult?: File$1 | null;
+	newFileResult?: File$1 | null;
+	diffLines?: DiffLineItem[];
+	diffListResults?: IRawDiff[];
+}
 export interface IRange {
 	readonly range: {
 		/** The starting location for the range. */
@@ -842,6 +807,53 @@ export interface LineRange {
 	startLineNumber: number;
 	endLineNumber: number;
 }
+export interface MatchMultiSelectLineOptions {
+	/**
+	 * The current multi selection line numbers of each side
+	 */
+	multiResult?: MultiSelectLineNumbers;
+	/**
+	 * The clicked / rendering line number, in the side of `side`
+	 */
+	lineNumber: number;
+	/**
+	 * The line side reported by the add widget
+	 */
+	side: SplitSide;
+	/**
+	 * Whether the diff view is rendered in unified mode
+	 */
+	isUnifiedMode?: boolean;
+	diffFile?: DiffFileForMultiSelect | null;
+}
+/**
+ * The selected line numbers of each side, usually the result of `extendDataToPreselectedLines`
+ */
+export interface MultiSelectLineNumbers {
+	old?: number[];
+	new?: number[];
+}
+/**
+ * The resolved multi selection description of a single line
+ */
+export interface MultiSelectMatchedLine {
+	/**
+	 * The side the widget / callback should be attached to
+	 */
+	side: SplitSide;
+	/**
+	 * The `MultiSelectLineNumbers` key of the matched side
+	 */
+	sideKey: MultiSelectSide;
+	/**
+	 * The selected line numbers of the matched side
+	 */
+	lineNumbers: number[];
+	/**
+	 * The last line number of the matched side
+	 */
+	max: number;
+}
 export interface MultiSelectOptions {
 	/**
 	 * Enable multi-select feature
@@ -884,6 +896,17 @@ export interface MultiSelectState {
 		side: MultiSelectSide;
 	} | null;
 	currentRange: LineRange | null;
+}
+export interface PatchBundleState {
+	patchFiles?: {
+		old: PatchFileInfo;
+		new: PatchFileInfo;
+	};
+}
+export interface PatchFileInfo {
+	fileName: string;
+	lang: string;
+	buildTemplate: boolean;
 }
 export interface SelectedLine {
 	index: number;
