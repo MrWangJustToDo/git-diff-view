@@ -14,6 +14,7 @@ import {
 
 import { ExpandAll, ExpandDown, ExpandUp } from "./DiffExpand";
 import { useDiffViewContext } from "./DiffViewContext";
+import { hasVisibleUnifiedHunk } from "./hunkVisibility";
 
 import type { DiffFile } from "@git-diff-view/core";
 
@@ -137,16 +138,7 @@ export const DiffUnifiedHunkLine = ({
   diffFile: DiffFile;
   lineNumber: number;
 }) => {
-  const currentHunk = diffFile.getUnifiedHunkLine(index);
-
-  const currentIsShow =
-    currentHunk &&
-    currentHunk.unifiedInfo &&
-    currentHunk.unifiedInfo.startHiddenIndex < currentHunk.unifiedInfo.endHiddenIndex;
-
-  const currentIsPureHunk = currentHunk && diffFile._getIsPureDiffRender() && !currentHunk.unifiedInfo;
-
-  if (!currentIsShow && !currentIsPureHunk) return null;
+  if (!hasVisibleUnifiedHunk(diffFile, index)) return null;
 
   return <InternalDiffUnifiedHunkLine index={index} diffFile={diffFile} lineNumber={lineNumber} />;
 };

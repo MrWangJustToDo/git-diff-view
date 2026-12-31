@@ -21,6 +21,7 @@ import { DiffSplitHunkLine } from "./DiffSplitHunkLineNormal";
 import { DiffSplitWidgetLine } from "./DiffSplitWidgetLineNormal";
 import { SplitSide } from "./DiffView";
 import { useDiffViewContext } from "./DiffViewContext";
+import { hasVisibleSplitHunk } from "./hunkVisibility";
 
 import type { MouseEventHandler } from "react";
 
@@ -59,7 +60,7 @@ const DiffSplitViewTable = ({
       <tbody className="diff-table-body leading-[1.6]" onMouseDownCapture={onMouseDown}>
         {lines.map((line) => (
           <Fragment key={line.index}>
-            {diffFile.getSplitHunkLine(line.index) && (
+            {hasVisibleSplitHunk(diffFile, line.index) && (
               <DiffSplitHunkLine index={line.index} side={side} lineNumber={line.lineNumber} diffFile={diffFile} />
             )}
             <DiffSplitContentLine
@@ -75,12 +76,14 @@ const DiffSplitViewTable = ({
             <DiffSplitExtendLine index={line.index} side={side} lineNumber={line.lineNumber} diffFile={diffFile} />
           </Fragment>
         ))}
-        <DiffSplitHunkLine
-          side={side}
-          index={diffFile.splitLineLength}
-          lineNumber={diffFile.splitLineLength}
-          diffFile={diffFile}
-        />
+        {hasVisibleSplitHunk(diffFile, diffFile.splitLineLength) && (
+          <DiffSplitHunkLine
+            side={side}
+            index={diffFile.splitLineLength}
+            lineNumber={diffFile.splitLineLength}
+            diffFile={diffFile}
+          />
+        )}
       </tbody>
     </table>
   );

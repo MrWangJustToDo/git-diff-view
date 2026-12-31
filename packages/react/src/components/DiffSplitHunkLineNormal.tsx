@@ -17,6 +17,7 @@ import { useSyncHeight } from "../hooks/useSyncHeight";
 
 import { ExpandAll, ExpandDown, ExpandUp } from "./DiffExpand";
 import { useDiffViewContext } from "./DiffViewContext";
+import { hasVisibleSplitHunk } from "./hunkVisibility";
 
 const InternalDiffSplitHunkLineGitHub = ({
   index,
@@ -305,16 +306,7 @@ export const DiffSplitHunkLine = ({
   diffFile: DiffFile;
   lineNumber: number;
 }) => {
-  const currentHunk = diffFile.getSplitHunkLine(index);
-
-  const currentIsShow =
-    currentHunk &&
-    currentHunk.splitInfo &&
-    currentHunk.splitInfo.startHiddenIndex < currentHunk.splitInfo.endHiddenIndex;
-
-  const currentIsPureHunk = currentHunk && diffFile._getIsPureDiffRender() && !currentHunk.splitInfo;
-
-  if (!currentIsShow && !currentIsPureHunk) return null;
+  if (!hasVisibleSplitHunk(diffFile, index)) return null;
 
   return <InternalDiffSplitHunkLine index={index} diffFile={diffFile} side={side} lineNumber={lineNumber} />;
 };

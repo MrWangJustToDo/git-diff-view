@@ -1,6 +1,6 @@
 import { getUnifiedContentLine, type DiffFile } from "@git-diff-view/core";
 import { diffAsideWidthName, diffFontSizeName, getDiffIdFromElement, removeAllSelection } from "@git-diff-view/utils";
-import { createEffect, createMemo, createSignal, onCleanup, For } from "solid-js";
+import { createEffect, createMemo, createSignal, onCleanup, For, Show } from "solid-js";
 
 import { useEnableWrap, useFontSize, useTextWidth } from "../hooks";
 
@@ -8,11 +8,18 @@ import { DiffUnifiedContentLine } from "./DiffUnifiedContentLine";
 import { DiffUnifiedExtendLine } from "./DiffUnifiedExtendLine";
 import { DiffUnifiedHunkLine } from "./DiffUnifiedHunkLine";
 import { DiffUnifiedWidgetLine } from "./DiffUnifiedWidgetLine";
+import { hasVisibleUnifiedHunk } from "./hunkVisibility";
 
 export const DiffUnifiedView = (props: { diffFile: DiffFile }) => {
   const getAllLines = () => getUnifiedContentLine(props.diffFile);
 
   const [lines, setLines] = createSignal(getAllLines());
+
+  const hasUnifiedHunk = (index: number) => {
+    // Read the reactive lines signal so hunk visibility follows diff notifications.
+    void lines();
+    return hasVisibleUnifiedHunk(props.diffFile, index);
+  };
 
   const maxText = createMemo(() =>
     Math.max(props.diffFile.unifiedLineLength, props.diffFile.fileLineLength).toString()
@@ -126,18 +133,22 @@ export const DiffUnifiedView = (props: { diffFile: DiffFile }) => {
             <For each={lines()}>
               {(item) => (
                 <>
-                  <DiffUnifiedHunkLine index={item.index} lineNumber={item.lineNumber} diffFile={props.diffFile} />
+                  <Show when={hasUnifiedHunk(item.index)}>
+                    <DiffUnifiedHunkLine index={item.index} lineNumber={item.lineNumber} diffFile={props.diffFile} />
+                  </Show>
                   <DiffUnifiedContentLine index={item.index} lineNumber={item.lineNumber} diffFile={props.diffFile} />
                   <DiffUnifiedWidgetLine index={item.index} lineNumber={item.lineNumber} diffFile={props.diffFile} />
                   <DiffUnifiedExtendLine index={item.index} lineNumber={item.lineNumber} diffFile={props.diffFile} />
                 </>
               )}
             </For>
-            <DiffUnifiedHunkLine
-              index={props.diffFile.unifiedLineLength}
-              lineNumber={props.diffFile.unifiedLineLength}
-              diffFile={props.diffFile}
-            />
+            <Show when={hasUnifiedHunk(props.diffFile.unifiedLineLength)}>
+              <DiffUnifiedHunkLine
+                index={props.diffFile.unifiedLineLength}
+                lineNumber={props.diffFile.unifiedLineLength}
+                diffFile={props.diffFile}
+              />
+            </Show>
           </tbody>
         </table>
       </div>

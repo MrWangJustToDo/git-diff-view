@@ -10,7 +10,9 @@
 	import DiffUnifiedExtendLine from './DiffUnifiedExtendLine.svelte';
 	import DiffUnifiedHunkLine from './DiffUnifiedHunkLine.svelte';
 	import DiffUnifiedWidgetLine from './DiffUnifiedWidgetLine.svelte';
+	import { hasVisibleUnifiedHunk } from './hunkVisibility.js';
 	import { onDestroy } from 'svelte';
+	import { createSubscriber } from 'svelte/reactivity';
 
 	interface Props {
 		diffFile: DiffFile;
@@ -19,6 +21,13 @@
 	const props: Props = $props();
 
 	let lines = $state(getUnifiedContentLine(props.diffFile));
+
+	const subscribeToDiffFile = $derived(createSubscriber(props.diffFile.subscribe));
+
+	const isHunkVisible = $derived.by(() => {
+		subscribeToDiffFile();
+		return (index: number) => hasVisibleUnifiedHunk(props.diffFile, index);
+	});
 
 	let maxText = $state(props.diffFile.unifiedLineLength.toString());
 
@@ -126,11 +135,13 @@
 			<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 			<tbody class="diff-table-body leading-[1.6]" onmousedown={onMouseDown}>
 				{#each lines as item}
-					<DiffUnifiedHunkLine
-						index={item.index}
-						lineNumber={item.lineNumber}
-						diffFile={props.diffFile}
-					/>
+					{#if isHunkVisible(item.index)}
+						<DiffUnifiedHunkLine
+							index={item.index}
+							lineNumber={item.lineNumber}
+							diffFile={props.diffFile}
+						/>
+					{/if}
 					<DiffUnifiedContentLine
 						index={item.index}
 						lineNumber={item.lineNumber}
@@ -147,11 +158,13 @@
 						diffFile={props.diffFile}
 					/>
 				{/each}
-				<DiffUnifiedHunkLine
-					index={props.diffFile.unifiedLineLength}
-					lineNumber={props.diffFile.unifiedLineLength}
-					diffFile={props.diffFile}
-				/>
+				{#if isHunkVisible(props.diffFile.unifiedLineLength)}
+					<DiffUnifiedHunkLine
+						index={props.diffFile.unifiedLineLength}
+						lineNumber={props.diffFile.unifiedLineLength}
+						diffFile={props.diffFile}
+					/>
+				{/if}
 			</tbody>
 		</table>
 	</div>

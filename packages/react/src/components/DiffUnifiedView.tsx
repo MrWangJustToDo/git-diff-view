@@ -13,6 +13,7 @@ import { DiffUnifiedHunkLine } from "./DiffUnifiedHunkLine";
 import { DiffUnifiedWidgetLine } from "./DiffUnifiedWidgetLine";
 import { useDiffViewContext } from "./DiffViewContext";
 import { DiffWidgetContext } from "./DiffWidgetContext";
+import { hasVisibleUnifiedHunk } from "./hunkVisibility";
 import { createDiffWidgetStore } from "./tools";
 
 import type { DiffFile } from "@git-diff-view/core";
@@ -155,7 +156,9 @@ export const DiffUnifiedView = memo(({ diffFile }: { diffFile: DiffFile }) => {
             <tbody className="diff-table-body leading-[1.6]" onMouseDownCapture={onMouseDown}>
               {lines.map((item) => (
                 <Fragment key={item.index}>
-                  <DiffUnifiedHunkLine index={item.index} lineNumber={item.lineNumber} diffFile={diffFile} />
+                  {hasVisibleUnifiedHunk(diffFile, item.index) && (
+                    <DiffUnifiedHunkLine index={item.index} lineNumber={item.lineNumber} diffFile={diffFile} />
+                  )}
                   <DiffUnifiedContentLine
                     index={item.index}
                     lineNumber={item.lineNumber}
@@ -179,11 +182,13 @@ export const DiffUnifiedView = memo(({ diffFile }: { diffFile: DiffFile }) => {
                   />
                 </Fragment>
               ))}
-              <DiffUnifiedHunkLine
-                index={diffFile.unifiedLineLength}
-                lineNumber={diffFile.unifiedLineLength}
-                diffFile={diffFile}
-              />
+              {hasVisibleUnifiedHunk(diffFile, diffFile.unifiedLineLength) && (
+                <DiffUnifiedHunkLine
+                  index={diffFile.unifiedLineLength}
+                  lineNumber={diffFile.unifiedLineLength}
+                  diffFile={diffFile}
+                />
+              )}
             </tbody>
           </table>
         </div>

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 import { getSplitContentLines, SplitSide } from "@git-diff-view/core";
 import { diffAsideWidthName, diffFontSizeName, getDiffIdFromElement, removeAllSelection } from "@git-diff-view/utils";
-import { createEffect, createMemo, createSignal, onCleanup, For } from "solid-js";
+import { createEffect, createMemo, createSignal, onCleanup, For, Show } from "solid-js";
 
 import { useFontSize, useTextWidth } from "../hooks";
 
@@ -9,6 +9,7 @@ import { DiffSplitContentLine } from "./DiffSplitContentLineWrap";
 import { DiffSplitExtendLine } from "./DiffSplitExtendLineWrap";
 import { DiffSplitHunkLine } from "./DiffSplitHunkLineWrap";
 import { DiffSplitWidgetLine } from "./DiffSplitWidgetLineWrap";
+import { hasVisibleSplitHunk } from "./hunkVisibility";
 
 import type { DiffFile } from "@git-diff-view/core";
 
@@ -16,6 +17,12 @@ export const DiffSplitViewWrap = (props: { diffFile: DiffFile }) => {
   const getAllLines = () => getSplitContentLines(props.diffFile);
 
   const [lines, setLines] = createSignal(getAllLines());
+
+  const hasSplitHunk = (index: number) => {
+    // Read the reactive lines signal so hunk visibility follows diff notifications.
+    void lines();
+    return hasVisibleSplitHunk(props.diffFile, index);
+  };
 
   const [styleRef, setStyleRef] = createSignal<HTMLStyleElement | null>();
 
@@ -135,18 +142,22 @@ export const DiffSplitViewWrap = (props: { diffFile: DiffFile }) => {
             <For each={lines()}>
               {(item) => (
                 <>
-                  <DiffSplitHunkLine index={item.index} lineNumber={item.lineNumber} diffFile={props.diffFile} />
+                  <Show when={hasSplitHunk(item.index)}>
+                    <DiffSplitHunkLine index={item.index} lineNumber={item.lineNumber} diffFile={props.diffFile} />
+                  </Show>
                   <DiffSplitContentLine index={item.index} lineNumber={item.lineNumber} diffFile={props.diffFile} />
                   <DiffSplitWidgetLine index={item.index} lineNumber={item.lineNumber} diffFile={props.diffFile} />
                   <DiffSplitExtendLine index={item.index} lineNumber={item.lineNumber} diffFile={props.diffFile} />
                 </>
               )}
             </For>
-            <DiffSplitHunkLine
-              index={props.diffFile.splitLineLength}
-              lineNumber={props.diffFile.splitLineLength}
-              diffFile={props.diffFile}
-            />
+            <Show when={hasSplitHunk(props.diffFile.splitLineLength)}>
+              <DiffSplitHunkLine
+                index={props.diffFile.splitLineLength}
+                lineNumber={props.diffFile.splitLineLength}
+                diffFile={props.diffFile}
+              />
+            </Show>
           </tbody>
         </table>
       </div>

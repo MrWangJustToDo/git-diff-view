@@ -6,6 +6,8 @@
 	import DiffSplitExtendLine from './DiffSplitExtendLineNormal.svelte';
 	import DiffSplitHunkLine from './DiffSplitHunkLineNormal.svelte';
 	import DiffSplitWidgetLine from './DiffSplitWidgetLineNormal.svelte';
+	import { hasVisibleSplitHunk } from './hunkVisibility.js';
+	import { createSubscriber } from 'svelte/reactivity';
 
 	interface Props {
 		side: SplitSide;
@@ -20,6 +22,13 @@
 	const className = $derived.by(() =>
 		props.side === SplitSide.new ? 'new-diff-table' : 'old-diff-table'
 	);
+
+	const subscribeToDiffFile = $derived(createSubscriber(props.diffFile.subscribe));
+
+	const isHunkVisible = $derived.by(() => {
+		subscribeToDiffFile();
+		return (index: number) => hasVisibleSplitHunk(props.diffFile, index);
+	});
 
 	const selectState = props.selectState;
 
@@ -83,7 +92,7 @@
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<tbody class="diff-table-body leading-[1.6]" onmousedown={onMouseDown}>
 		{#each props.lines as item}
-			{#if props.diffFile.getSplitHunkLine(item.index)}
+			{#if isHunkVisible(item.index)}
 				<DiffSplitHunkLine
 					index={item.index}
 					side={props.side}
@@ -110,11 +119,13 @@
 				diffFile={props.diffFile}
 			/>
 		{/each}
-		<DiffSplitHunkLine
-			side={props.side}
-			index={props.diffFile.splitLineLength}
-			lineNumber={props.diffFile.splitLineLength}
-			diffFile={props.diffFile}
-		/>
+		{#if isHunkVisible(props.diffFile.splitLineLength)}
+			<DiffSplitHunkLine
+				side={props.side}
+				index={props.diffFile.splitLineLength}
+				lineNumber={props.diffFile.splitLineLength}
+				diffFile={props.diffFile}
+			/>
+		{/if}
 	</tbody>
 </table>

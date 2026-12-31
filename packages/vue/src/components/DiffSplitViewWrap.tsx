@@ -11,6 +11,7 @@ import { DiffSplitContentLine } from "./DiffSplitContentLineWrap";
 import { DiffSplitExtendLine } from "./DiffSplitExtendLineWrap";
 import { DiffSplitHunkLine } from "./DiffSplitHunkLineWrap";
 import { DiffSplitWidgetLine } from "./DiffSplitWidgetLineWrap";
+import { hasVisibleSplitHunk } from "./hunkVisibility";
 
 import type { DiffFile } from "@git-diff-view/core";
 
@@ -127,17 +128,21 @@ export const DiffSplitViewWrap = defineComponent(
               <tbody class="diff-table-body leading-[1.6]" onMousedown={onMouseDown}>
                 {lines.value.map((item) => (
                   <Fragment key={item.index}>
-                    <DiffSplitHunkLine index={item.index} lineNumber={item.lineNumber} diffFile={props.diffFile} />
+                    {hasVisibleSplitHunk(props.diffFile, item.index) && (
+                      <DiffSplitHunkLine index={item.index} lineNumber={item.lineNumber} diffFile={props.diffFile} />
+                    )}
                     <DiffSplitContentLine index={item.index} lineNumber={item.lineNumber} diffFile={props.diffFile} />
                     <DiffSplitWidgetLine index={item.index} lineNumber={item.lineNumber} diffFile={props.diffFile} />
                     <DiffSplitExtendLine index={item.index} lineNumber={item.lineNumber} diffFile={props.diffFile} />
                   </Fragment>
                 ))}
-                <DiffSplitHunkLine
-                  index={props.diffFile.splitLineLength}
-                  lineNumber={props.diffFile.splitLineLength}
-                  diffFile={props.diffFile}
-                />
+                {hasVisibleSplitHunk(props.diffFile, props.diffFile.splitLineLength) && (
+                  <DiffSplitHunkLine
+                    index={props.diffFile.splitLineLength}
+                    lineNumber={props.diffFile.splitLineLength}
+                    diffFile={props.diffFile}
+                  />
+                )}
               </tbody>
             </table>
           </div>

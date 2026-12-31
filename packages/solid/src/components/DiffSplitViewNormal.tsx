@@ -16,6 +16,7 @@ import { DiffSplitContentLine } from "./DiffSplitContentLineNormal";
 import { DiffSplitExtendLine } from "./DiffSplitExtendLineNormal";
 import { DiffSplitHunkLine } from "./DiffSplitHunkLineNormal";
 import { DiffSplitWidgetLine } from "./DiffSplitWidgetLineNormal";
+import { hasVisibleSplitHunk } from "./hunkVisibility";
 
 import type { DiffFile, DiffSplitContentLineItem } from "@git-diff-view/core";
 
@@ -27,6 +28,12 @@ const DiffSplitViewTable = (props: {
   selectState: { current?: SplitSide };
 }) => {
   const className = createMemo(() => (props.side === SplitSide.new ? "new-diff-table" : "old-diff-table"));
+
+  const hasSplitHunk = (index: number) => {
+    // Read the reactive lines prop so hunk visibility follows diff notifications.
+    void props.lines;
+    return hasVisibleSplitHunk(props.diffFile, index);
+  };
 
   // eslint-disable-next-line solid/reactivity -- selectState is a mutable ref-like object, only .current changes
   const selectState = props.selectState;
@@ -89,7 +96,7 @@ const DiffSplitViewTable = (props: {
         <For each={props.lines}>
           {(item) => (
             <>
-              <Show when={props.diffFile.getSplitHunkLine(item.index)}>
+              <Show when={hasSplitHunk(item.index)}>
                 <DiffSplitHunkLine
                   index={item.index}
                   side={props.side}
@@ -118,12 +125,14 @@ const DiffSplitViewTable = (props: {
             </>
           )}
         </For>
-        <DiffSplitHunkLine
-          side={props.side}
-          index={props.diffFile.splitLineLength}
-          lineNumber={props.diffFile.splitLineLength}
-          diffFile={props.diffFile}
-        />
+        <Show when={hasSplitHunk(props.diffFile.splitLineLength)}>
+          <DiffSplitHunkLine
+            side={props.side}
+            index={props.diffFile.splitLineLength}
+            lineNumber={props.diffFile.splitLineLength}
+            diffFile={props.diffFile}
+          />
+        </Show>
       </tbody>
     </table>
   );
